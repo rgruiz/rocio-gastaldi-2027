@@ -1,0 +1,204 @@
+/* Home page styles (index.html) */
+
+.home-page {
+  isolation: isolate;
+  overflow-x: clip;
+}
+
+.home-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: space-between;
+  font-size: 16px;
+  margin-bottom: 96px;
+}
+
+.home-hero {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 120px;
+}
+
+.home-hero h1 {
+  margin: 0;
+  flex: 0 1 880px;
+  min-width: 0;
+}
+
+.home-hero h1 img {
+  display: block;
+  width: 100%;
+  max-width: 880px;
+  height: auto;
+}
+
+.home-tagline {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  text-align: right;
+  max-width: 240px;
+}
+
+.section-label-artists {
+  margin: 0 0 24px;
+}
+
+.section-label-projects {
+  margin: 120px 0 24px;
+}
+
+/* Selected artists index & hover previews */
+.idx {
+  margin: 0;
+  font-size: 64px;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+}
+
+.idx a {
+  position: relative;
+  white-space: nowrap;
+}
+
+.idx:hover a,
+.idx:has(a:focus-visible) a {
+  color: #757575;
+}
+
+.idx a:hover,
+.idx a:focus-visible {
+  color: #000;
+}
+
+.idx sup {
+  font-size: 16px;
+  font-weight: 300;
+  vertical-align: top;
+  margin-left: 4px;
+  letter-spacing: 0.02em;
+}
+
+.pv {
+  display: none;
+  position: absolute;
+  left: 0;
+  top: 100%;
+  width: 300px;
+  aspect-ratio: 16 / 10;
+  background: #E6E6E6;
+  color: #555;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.idx a:hover .pv,
+.idx a:focus-visible .pv {
+  display: flex;
+}
+
+.pv img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Selected projects asymmetric grid */
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 24px;
+  row-gap: 48px;
+  align-items: start;
+}
+
+.projects-grid a {
+  display: block;
+}
+
+.projects-grid img {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+}
+
+.ar-16-9 {
+  aspect-ratio: 16 / 9;
+}
+
+.ar-4-5 {
+  aspect-ratio: 4 / 5;
+}
+
+.pos-55-30 {
+  object-position: 55% 30%;
+}
+
+.pos-50-45 {
+  object-position: 50% 45%;
+}
+
+.pos-50-30 {
+  object-position: 50% 30%;
+}
+
+.pos-45-50 {
+  object-position: 45% 50%;
+}
+
+.pos-50-40 {
+  object-position: 50% 40%;
+}
+
+.gc-1-8 {
+  grid-column: 1 / span 8;
+}
+
+.gc-9-4 {
+  grid-column: 9 / span 4;
+}
+
+.gc-1-4 {
+  grid-column: 1 / span 4;
+}
+
+.gc-5-8 {
+  grid-column: 5 / span 8;
+}
+
+.mt-120 {
+  margin-top: 120px;
+}
+
+.mt-72 {
+  margin-top: 72px;
+}
+
+/* Home footer */
+.home-footer {
+  margin-top: 140px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.home-email {
+  font-size: 40px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}

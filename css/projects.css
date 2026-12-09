@@ -1,0 +1,340 @@
+/* Artist, Advertising & Sub-project pages styles */
+
+/* Artist & Ad header */
+.artist-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 48px;
+}
+
+.artist-head--lg {
+  margin-bottom: 80px;
+}
+
+.artist-meta {
+  text-align: left;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.artist-meta .mono {
+  margin: 0 0 14px;
+}
+
+.project-title {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+  margin-left: -0.055em;
+}
+
+.artist-role-only {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+}
+
+.artist-title-group {
+  display: flex;
+  align-items: flex-start;
+  margin-left: auto;
+  max-width: 100%;
+}
+
+.artist-head .stretch-wrap {
+  font-size: min(var(--desktop-fs, 110px), calc((100vw - 96px - 38px) / var(--title-em, 6)));
+  height: calc(0.716em * 2.6);
+}
+
+.artist-head .stretch-wrap h1 {
+  margin: 0;
+  font-size: 1em;
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+  transform: scaleY(2.6);
+  transform-origin: 0 0;
+}
+
+.artist-idx {
+  margin: 6px 0 0 12px;
+  letter-spacing: 0.02em;
+}
+
+/* Title width ratios per artist / brand */
+.t-1915         { --title-em: 2.3; }
+.t-beldent      { --title-em: 3.6; }
+.t-burgerking   { --title-em: 5.5; }
+.t-gatorade     { --title-em: 4.1; }
+.t-quilmes      { --title-em: 3.8; }
+.t-smirnoff     { --title-em: 3.9; }
+.t-angela       { --title-em: 6.4; }
+.t-broke        { --title-em: 6.0; }
+.t-ca7riel      { --title-em: 10.9; --desktop-fs: 80px; }
+.t-chita        { --title-em: 2.4; }
+.t-dante        { --title-em: 6.6; }
+.t-dillom       { --title-em: 2.85; }
+.t-ecko         { --title-em: 6.0; }
+.t-emilia       { --title-em: 2.85; }
+.t-emma         { --title-em: 7.5; }
+.t-k4           { --title-em: 1.4; }
+.t-khea         { --title-em: 2.4; }
+.t-lali         { --title-em: 1.8; }
+.t-maria        { --title-em: 6.4; }
+.t-nathy        { --title-em: 6.0; }
+.t-saramalacara { --title-em: 6.0; }
+.t-yatra        { --title-em: 7.0; }
+.t-taichu       { --title-em: 3.0; }
+.t-tiago        { --title-em: 4.8; }
+
+/* Sub-project headers & multi-section artist headers */
+.subproject-head {
+  margin-bottom: 64px;
+}
+
+.subproject-head--compact {
+  margin-bottom: 40px;
+}
+
+.subproject-back {
+  margin: 0 0 48px;
+}
+
+.subproject-head .mono:not(.subproject-back) {
+  margin: 0 0 10px;
+}
+
+.subproject-h1 {
+  margin: 0 0 0 -0.055em;
+  font-size: 80px;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+
+.project-section {
+  margin-bottom: 180px;
+}
+
+.project-section--last {
+  margin-bottom: 0;
+}
+
+.section-bar {
+  border-top: 1px solid #000;
+  padding-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 24px;
+}
+
+.section-bar .mono {
+  margin: 0 0 10px;
+}
+
+.ph-t {
+  font-size: 40px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  margin: 0 0 0 -0.055em;
+}
+
+.more {
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.more:hover {
+  text-decoration: underline;
+}
+
+/* Video embeds & placeholder */
+.video-stage {
+  aspect-ratio: 16 / 9;
+  max-width: min(1120px, calc((100vh - 240px) * 1.7778));
+  margin: 0 auto;
+  width: 100%;
+  position: relative;
+  background: #000;
+}
+
+.video-stage--4-3 {
+  aspect-ratio: 4 / 3;
+  max-width: min(1120px, calc((100vh - 240px) * 1.3333));
+}
+
+.video-stage-vertical {
+  aspect-ratio: 9 / 16;
+  max-width: min(1120px, calc((100vh - 240px) * 0.5625));
+}
+
+.video-stage--broke {
+  aspect-ratio: 10000 / 6911;
+  max-width: min(1120px, calc((100vh - 240px) * 1.4470));
+}
+
+.video-stage--k4 {
+  aspect-ratio: 10000 / 5273;
+  max-width: min(1120px, calc((100vh - 240px) * 1.8965));
+}
+
+.video-stage--nathy {
+  aspect-ratio: 3424 / 2202;
+  max-width: min(1120px, calc((100vh - 240px) * 1.5550));
+}
+
+.video-stage--1915 {
+  aspect-ratio: 16 / 9;
+  max-width: min(1344px, calc((100vh - 96px) * 1.7778));
+}
+
+.video-stage--yatra {
+  aspect-ratio: 1000 / 696;
+  max-width: 1120px;
+}
+
+.video-stage--taichu {
+  aspect-ratio: 16 / 9;
+  max-width: 1240px;
+}
+
+.grid-embed {
+  width: 100%;
+  position: relative;
+  background: #000;
+}
+
+.video-stage iframe,
+.grid-embed iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.ph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-sizing: border-box;
+  padding: 12px;
+}
+
+.video-stage.ph {
+  width: auto;
+  background: #f2f2f2;
+  color: #636363;
+  font-size: 15px;
+  font-weight: 300;
+}
+
+/* Editorial grids */
+.g {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 24px;
+  row-gap: 24px;
+  align-items: start;
+}
+
+.editorial-grid--spacious {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 32px;
+  row-gap: 48px;
+  align-items: start;
+}
+
+.editorial-grid img,
+.editorial-grid--spacious img,
+.g img {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+}
+
+.editorial-grid video,
+.editorial-grid--spacious video,
+.g video {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+  background: #000;
+}
+
+.sig-wrap {
+  display: flex;
+  justify-content: center;
+}
+
+.editorial-grid .sig-wrap img,
+.editorial-grid--spacious .sig-wrap img {
+  display: block;
+  width: 180px;
+  height: auto;
+}
+
+/* Aspect ratios */
+.ar-1-1        { aspect-ratio: 1 / 1; }
+.ar-16-9       { aspect-ratio: 16 / 9; }
+.ar-3-2        { aspect-ratio: 3 / 2; }
+.ar-4-3        { aspect-ratio: 4 / 3; }
+.ar-4-5        { aspect-ratio: 4 / 5; }
+.ar-3-4        { aspect-ratio: 3 / 4; }
+.ar-2-3        { aspect-ratio: 2 / 3; }
+.ar-3-5        { aspect-ratio: 3 / 5; }
+.ar-9-16       { aspect-ratio: 9 / 16; }
+.ar-21-9       { aspect-ratio: 21 / 9; }
+.ar-1845-1330  { aspect-ratio: 1845 / 1330; }
+.ar-1028-1882  { aspect-ratio: 1028 / 1882; }
+.ar-1030-1066  { aspect-ratio: 1030 / 1066; }
+.ar-1080-1349  { aspect-ratio: 1080 / 1349; }
+.ar-1080-607   { aspect-ratio: 1080 / 607; }
+.ar-1170-1462  { aspect-ratio: 1170 / 1462; }
+.ar-1066-711   { aspect-ratio: 1066 / 711; }
+.ar-1291-1080  { aspect-ratio: 1291 / 1080; }
+.ar-2076-1602  { aspect-ratio: 2076 / 1602; }
+.ar-2000-1576  { aspect-ratio: 2000 / 1576; }
+
+/* Desktop 12-column placements */
+.gc-1-12 { grid-column: 1 / span 12; }
+.gc-1-8  { grid-column: 1 / span 8; }
+.gc-1-7  { grid-column: 1 / span 7; }
+.gc-1-6  { grid-column: 1 / span 6; }
+.gc-1-5  { grid-column: 1 / span 5; }
+.gc-1-4  { grid-column: 1 / span 4; }
+.gc-1-3  { grid-column: 1 / span 3; }
+.gc-4-9  { grid-column: 4 / span 9; }
+.gc-5-8  { grid-column: 5 / span 8; }
+.gc-5-4  { grid-column: 5 / span 4; }
+.gc-6-7  { grid-column: 6 / span 7; }
+.gc-6-3  { grid-column: 6 / span 3; }
+.gc-7-6  { grid-column: 7 / span 6; }
+.gc-7-3  { grid-column: 7 / span 3; }
+.gc-8-5  { grid-column: 8 / span 5; }
+.gc-8-4  { grid-column: 8 / span 4; }
+.gc-9-4  { grid-column: 9 / span 4; }
+.gc-10-3 { grid-column: 10 / span 3; }
+
+/* Desktop vertical stagger offsets */
+.mt-36 { margin-top: 36px; }
+.mt-40 { margin-top: 40px; }
+.mt-56 { margin-top: 56px; }
+.mt-60 { margin-top: 60px; }

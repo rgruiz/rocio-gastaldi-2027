@@ -1,0 +1,283 @@
+/* Work index page styles (work.html) */
+
+.work-inner {
+  width: 100%;
+  padding-bottom: 32px;
+}
+
+.lr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  border: 0;
+}
+
+.tabs {
+  display: flex;
+  gap: 16px;
+  font-size: 32px;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  margin: 0 0 32px;
+}
+
+.tabs label {
+  cursor: pointer;
+  color: #6e6e6e;
+}
+
+.tabs .sl {
+  color: #6e6e6e;
+}
+
+.tabs label:hover {
+  color: #000;
+}
+
+.tabs sup {
+  font-size: 12px;
+  margin-left: 3px;
+  vertical-align: top;
+}
+
+#t-m:checked ~ .wk .tabs label[for="t-m"],
+#t-a:checked ~ .wk .tabs label[for="t-a"] {
+  color: #000;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+
+#t-m:focus-visible ~ .wk .tabs label[for="t-m"],
+#t-a:focus-visible ~ .wk .tabs label[for="t-a"] {
+  color: #000;
+  outline: 2px solid #000;
+  outline-offset: 6px;
+}
+
+#t-m:checked ~ .wk .pa,
+#t-a:checked ~ .wk .pm {
+  display: none;
+}
+
+.wk {
+  display: grid;
+  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+  column-gap: 48px;
+  align-items: start;
+  margin-top: 64px;
+}
+
+.hd,
+.wr {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 236px 52px;
+  column-gap: 20px;
+  align-items: baseline;
+}
+
+.hd {
+  font-size: 13px;
+  font-weight: 300;
+  color: #6b6b6b;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #000;
+}
+
+.wl {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.wr {
+  padding: 9px 0;
+  border-bottom: 1px solid #000;
+}
+
+.wr .n {
+  font-size: 13px;
+  font-weight: 300;
+  letter-spacing: 0.02em;
+}
+
+.wr .a {
+  font-size: 32px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+}
+
+.wr .r,
+.wr .y {
+  font-size: 15px;
+  font-weight: 300;
+}
+
+.y {
+  text-align: right;
+}
+
+.wl:hover .wr,
+.wl:has(.wr:focus-visible) .wr {
+  color: #757575;
+}
+
+.wl .wr:hover,
+.wl .wr:focus-visible {
+  color: #000;
+}
+
+.wr:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 2px;
+}
+
+.soon {
+  padding: 12px 0;
+  border-bottom: 1px solid #000;
+  font-size: 16px;
+  font-weight: 300;
+  color: #6b6b6b;
+}
+
+.pvw {
+  position: sticky;
+  top: 28px;
+}
+
+.pvf {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  background: #f2f2f2;
+  overflow: hidden;
+}
+
+.pvf img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.pvc {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+.pvc span {
+  display: none;
+}
+
+.pvc b {
+  font-weight: 500;
+}
+
+.pvc i {
+  font-style: normal;
+  font-weight: 300;
+}
+
+.pvf img.d0,
+.pvc span.d0 {
+  opacity: 1;
+  display: flex;
+}
+
+.pvc span.d0 {
+  display: contents;
+}
+
+.wk:has(.wr:hover) .pvf img.d0,
+.wk:has(.wr:focus-visible) .pvf img.d0 {
+  opacity: 0;
+}
+
+#t-a:checked ~ .wk .pvf img {
+  opacity: 0 !important;
+}
+
+#t-a:checked ~ .wk .pvc {
+  visibility: hidden;
+}
+
+.wk:has(.wr:hover) .pvc span.d0,
+.wk:has(.wr:focus-visible) .pvc span.d0 {
+  display: none;
+}
+
+.wk:has(.wr[data-i="01"]:hover) .pvf img[data-i="01"],
+.wk:has(.wr[data-i="01"]:focus-visible) .pvf img[data-i="01"] { opacity: 1; }
+.wk:has(.wr[data-i="01"]:hover) .pvc span[data-i="01"],
+.wk:has(.wr[data-i="01"]:focus-visible) .pvc span[data-i="01"] { display: contents; }
+.wk:has(.wr[data-i="02"]:hover) .pvf img[data-i="02"],
+.wk:has(.wr[data-i="02"]:focus-visible) .pvf img[data-i="02"] { opacity: 1; }
+.wk:has(.wr[data-i="02"]:hover) .pvc span[data-i="02"],
+.wk:has(.wr[data-i="02"]:focus-visible) .pvc span[data-i="02"] { display: contents; }
+.wk:has(.wr[data-i="03"]:hover) .pvf img[data-i="03"],
+.wk:has(.wr[data-i="03"]:focus-visible) .pvf img[data-i="03"] { opacity: 1; }
+.wk:has(.wr[data-i="03"]:hover) .pvc span[data-i="03"],
+.wk:has(.wr[data-i="03"]:focus-visible) .pvc span[data-i="03"] { display: contents; }
+.wk:has(.wr[data-i="04"]:hover) .pvf img[data-i="04"],
+.wk:has(.wr[data-i="04"]:focus-visible) .pvf img[data-i="04"] { opacity: 1; }
+.wk:has(.wr[data-i="04"]:hover) .pvc span[data-i="04"],
+.wk:has(.wr[data-i="04"]:focus-visible) .pvc span[data-i="04"] { display: contents; }
+.wk:has(.wr[data-i="05"]:hover) .pvf img[data-i="05"],
+.wk:has(.wr[data-i="05"]:focus-visible) .pvf img[data-i="05"] { opacity: 1; }
+.wk:has(.wr[data-i="05"]:hover) .pvc span[data-i="05"],
+.wk:has(.wr[data-i="05"]:focus-visible) .pvc span[data-i="05"] { display: contents; }
+.wk:has(.wr[data-i="06"]:hover) .pvc span[data-i="06"],
+.wk:has(.wr[data-i="06"]:focus-visible) .pvc span[data-i="06"] { display: contents; }
+.wk:has(.wr[data-i="07"]:hover) .pvc span[data-i="07"],
+.wk:has(.wr[data-i="07"]:focus-visible) .pvc span[data-i="07"] { display: contents; }
+.wk:has(.wr[data-i="08"]:hover) .pvf img[data-i="08"],
+.wk:has(.wr[data-i="08"]:focus-visible) .pvf img[data-i="08"] { opacity: 1; }
+.wk:has(.wr[data-i="08"]:hover) .pvc span[data-i="08"],
+.wk:has(.wr[data-i="08"]:focus-visible) .pvc span[data-i="08"] { display: contents; }
+.wk:has(.wr[data-i="09"]:hover) .pvf img[data-i="09"],
+.wk:has(.wr[data-i="09"]:focus-visible) .pvf img[data-i="09"] { opacity: 1; }
+.wk:has(.wr[data-i="09"]:hover) .pvc span[data-i="09"],
+.wk:has(.wr[data-i="09"]:focus-visible) .pvc span[data-i="09"] { display: contents; }
+.wk:has(.wr[data-i="10"]:hover) .pvf img[data-i="10"],
+.wk:has(.wr[data-i="10"]:focus-visible) .pvf img[data-i="10"] { opacity: 1; }
+.wk:has(.wr[data-i="10"]:hover) .pvc span[data-i="10"],
+.wk:has(.wr[data-i="10"]:focus-visible) .pvc span[data-i="10"] { display: contents; }
+.wk:has(.wr[data-i="11"]:hover) .pvf img[data-i="11"],
+.wk:has(.wr[data-i="11"]:focus-visible) .pvf img[data-i="11"] { opacity: 1; }
+.wk:has(.wr[data-i="11"]:hover) .pvc span[data-i="11"],
+.wk:has(.wr[data-i="11"]:focus-visible) .pvc span[data-i="11"] { display: contents; }
+.wk:has(.wr[data-i="12"]:hover) .pvf img[data-i="12"],
+.wk:has(.wr[data-i="12"]:focus-visible) .pvf img[data-i="12"] { opacity: 1; }
+.wk:has(.wr[data-i="12"]:hover) .pvc span[data-i="12"],
+.wk:has(.wr[data-i="12"]:focus-visible) .pvc span[data-i="12"] { display: contents; }
+.wk:has(.wr[data-i="13"]:hover) .pvf img[data-i="13"],
+.wk:has(.wr[data-i="13"]:focus-visible) .pvf img[data-i="13"] { opacity: 1; }
+.wk:has(.wr[data-i="13"]:hover) .pvc span[data-i="13"],
+.wk:has(.wr[data-i="13"]:focus-visible) .pvc span[data-i="13"] { display: contents; }
+.wk:has(.wr[data-i="14"]:hover) .pvf img[data-i="14"],
+.wk:has(.wr[data-i="14"]:focus-visible) .pvf img[data-i="14"] { opacity: 1; }
+.wk:has(.wr[data-i="14"]:hover) .pvc span[data-i="14"],
+.wk:has(.wr[data-i="14"]:focus-visible) .pvc span[data-i="14"] { display: contents; }
+.wk:has(.wr[data-i="15"]:hover) .pvc span[data-i="15"],
+.wk:has(.wr[data-i="15"]:focus-visible) .pvc span[data-i="15"] { display: contents; }
+.wk:has(.wr[data-i="16"]:hover) .pvc span[data-i="16"],
+.wk:has(.wr[data-i="16"]:focus-visible) .pvc span[data-i="16"] { display: contents; }
+.wk:has(.wr[data-i="17"]:hover) .pvf img[data-i="17"],
+.wk:has(.wr[data-i="17"]:focus-visible) .pvf img[data-i="17"] { opacity: 1; }
+.wk:has(.wr[data-i="17"]:hover) .pvc span[data-i="17"],
+.wk:has(.wr[data-i="17"]:focus-visible) .pvc span[data-i="17"] { display: contents; }
+.wk:has(.wr[data-i="18"]:hover) .pvc span[data-i="18"],
+.wk:has(.wr[data-i="18"]:focus-visible) .pvc span[data-i="18"] { display: contents; }
+.wk:has(.wr[data-i="19"]:hover) .pvc span[data-i="19"],
+.wk:has(.wr[data-i="19"]:focus-visible) .pvc span[data-i="19"] { display: contents; }

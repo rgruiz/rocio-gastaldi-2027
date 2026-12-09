@@ -1,0 +1,542 @@
+/* Shared responsive layout & editorial choreography for Tablet (<= 1024px) and Mobile (<= 680px) */
+
+/* Fallback for browsers without text-box: trim-both cap alphabetic */
+@supports not (text-box: trim-both cap alphabetic) {
+  .stretch-wrap h1 {
+    line-height: 0.72 !important;
+    transform: translateY(-0.08em) scaleY(2.6) !important;
+  }
+}
+
+/* Touch / coarse-pointer hover hygiene */
+@media (hover: none), (pointer: coarse) {
+  .idx:hover a,
+  .idx:has(a:focus-visible) a {
+    color: inherit;
+  }
+  .idx a:hover .pv,
+  .idx a:focus-visible .pv {
+    display: none !important;
+  }
+  .wl:hover .wr,
+  .wl:has(.wr:focus-visible) .wr {
+    color: inherit;
+  }
+}
+
+/* ==========================================================================
+   Tablet (<= 1024px)
+   ========================================================================== */
+@media (max-width: 1024px) {
+  .page {
+    padding: 24px 32px 40px !important;
+  }
+
+  .site-header {
+    margin-bottom: 28px !important;
+  }
+
+  .home-header {
+    margin-bottom: 64px !important;
+  }
+
+  /* Home */
+  .home-hero {
+    margin-bottom: 80px !important;
+  }
+
+  .home-tagline {
+    margin-left: auto;
+    font-size: 20px !important;
+  }
+
+  .idx {
+    font-size: clamp(36px, 5vw, 50px) !important;
+    line-height: 1.15 !important;
+  }
+
+  .idx sup {
+    font-size: 13px !important;
+  }
+
+  .section-label-projects {
+    margin: 80px 0 20px !important;
+  }
+
+  .projects-grid {
+    column-gap: 16px !important;
+    row-gap: 36px !important;
+  }
+
+  .projects-grid .t-stagger-lg {
+    margin-top: 64px !important;
+  }
+
+  .projects-grid .t-stagger-sm {
+    margin-top: 40px !important;
+  }
+
+  .home-footer {
+    margin-top: 96px !important;
+  }
+
+  .home-email {
+    font-size: 32px !important;
+  }
+
+  /* Work */
+  .wk {
+    margin-top: 40px !important;
+    column-gap: 28px !important;
+    grid-template-columns: minmax(0, 1fr) 220px !important;
+  }
+
+  .hd,
+  .wr {
+    grid-template-columns: 32px minmax(0, 1fr) 150px 44px !important;
+    column-gap: 12px !important;
+  }
+
+  .wr .a {
+    font-size: 24px !important;
+  }
+
+  .wr .r,
+  .wr .y {
+    font-size: 14px !important;
+  }
+
+  /* About & Contact */
+  .about-main {
+    column-gap: 32px !important;
+  }
+
+  .about-copy {
+    font-size: 18px !important;
+  }
+
+  .about-es {
+    margin-bottom: 40px !important;
+  }
+
+  .about-title-wrap {
+    font-size: clamp(64px, 11.5vw, 130px) !important;
+  }
+
+  .contact-title-wrap {
+    font-size: min(140px, calc((100vw - 64px) / var(--title-em, 3.55))) !important;
+  }
+
+  .rw {
+    grid-template-columns: 110px minmax(0, 1fr);
+  }
+
+  .rw a {
+    font-size: 26px;
+  }
+
+  /* Artist, Ad & Sub-project pages */
+  .artist-head {
+    margin-bottom: 68px !important;
+    gap: 20px !important;
+  }
+
+  .artist-head .stretch-wrap {
+    font-size: min(var(--desktop-fs, 92px), 92px, calc((100vw - 64px - 36px) / var(--title-em, 6))) !important;
+  }
+
+  .project-title,
+  .ph-t {
+    font-size: clamp(28px, 4.2vw, 36px) !important;
+    line-height: 1.06 !important;
+  }
+
+  .subproject-head {
+    margin-bottom: 40px !important;
+  }
+
+  .subproject-back {
+    margin-bottom: 32px !important;
+  }
+
+  .subproject-h1 {
+    font-size: clamp(48px, 7.5vw, 68px) !important;
+    line-height: 1.02 !important;
+  }
+
+  .project-section {
+    margin-bottom: 104px !important;
+  }
+
+  .project-section--last {
+    margin-bottom: 0 !important;
+  }
+
+  .editorial-grid,
+  .editorial-grid--spacious,
+  .g {
+    column-gap: 16px !important;
+    row-gap: 28px !important;
+  }
+
+  .pager {
+    margin-top: 64px !important;
+    font-size: 24px !important;
+  }
+}
+
+/* Tablet portrait & small tablet: drop sticky Work preview so table stays crisp */
+@media (max-width: 900px) {
+  .wk {
+    grid-template-columns: 1fr !important;
+  }
+
+  .pvw {
+    display: none !important;
+  }
+
+  .hd,
+  .wr {
+    grid-template-columns: 36px minmax(0, 1fr) 200px 48px !important;
+    column-gap: 16px !important;
+  }
+
+  .wr .a {
+    font-size: 26px !important;
+  }
+}
+
+/* ==========================================================================
+   Mobile (<= 680px)
+   ========================================================================== */
+@media (max-width: 680px) {
+  .page {
+    padding: 18px 18px 36px !important;
+  }
+
+  .mono {
+    font-size: 14px !important;
+  }
+
+  /* Header */
+  .site-header {
+    align-items: center !important;
+    gap: 12px !important;
+    margin-bottom: 28px !important;
+  }
+
+  .site-header .site-logo img {
+    width: clamp(128px, 36vw, 168px) !important;
+  }
+
+  .site-header nav {
+    gap: 16px !important;
+    font-size: 15px !important;
+  }
+
+  /* Home */
+  .home-header {
+    margin-bottom: 44px !important;
+    font-size: 15px !important;
+  }
+
+  .home-hero {
+    margin-bottom: 56px !important;
+    gap: 16px !important;
+  }
+
+  .home-tagline {
+    font-size: 18px !important;
+    max-width: 210px !important;
+    margin-left: auto !important;
+  }
+
+  .idx {
+    font-size: clamp(25px, 7.3vw, 34px) !important;
+    line-height: 1.18 !important;
+    letter-spacing: -0.03em !important;
+  }
+
+  .idx a {
+    white-space: normal;
+  }
+
+  .idx sup {
+    font-size: 11px !important;
+    margin-left: 2px !important;
+  }
+
+  .section-label-projects {
+    margin: 56px 0 18px !important;
+  }
+
+  .projects-grid {
+    column-gap: 12px !important;
+    row-gap: 32px !important;
+  }
+
+  .cap {
+    font-size: 14px !important;
+    margin-top: 8px !important;
+  }
+
+  .home-footer {
+    margin-top: 64px !important;
+    gap: 14px !important;
+  }
+
+  .home-email {
+    font-size: clamp(20px, 6.4vw, 28px) !important;
+    word-break: break-word;
+  }
+
+  /* Work */
+  .wk {
+    margin-top: 24px !important;
+    grid-template-columns: 1fr !important;
+  }
+
+  .tabs {
+    font-size: 26px !important;
+    gap: 12px !important;
+    margin-bottom: 20px !important;
+  }
+
+  .hd {
+    display: none !important;
+  }
+
+  .wr {
+    grid-template-columns: 26px minmax(0, 1fr) auto !important;
+    grid-template-areas:
+      "num artist year"
+      ".   role   year";
+    column-gap: 10px !important;
+    row-gap: 3px !important;
+    padding: 12px 0 !important;
+    align-items: baseline !important;
+  }
+
+  .wr .n {
+    grid-area: num;
+    font-size: 12px;
+  }
+
+  .wr .a {
+    grid-area: artist;
+    font-size: clamp(21px, 6vw, 26px);
+    line-height: 1.08;
+  }
+
+  .wr .r {
+    grid-area: role;
+    font-size: 13px;
+    color: #555;
+  }
+
+  .wr .y {
+    grid-area: year;
+    font-size: 13px;
+  }
+
+  /* About */
+  .about-main {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    gap: 40px !important;
+    padding-top: 8px;
+  }
+
+  .about-copy {
+    max-width: 100% !important;
+    font-size: 17px !important;
+    line-height: 1.36 !important;
+    align-self: stretch !important;
+  }
+
+  .about-es {
+    margin-bottom: 32px !important;
+  }
+
+  .about-title-wrap {
+    align-self: flex-end !important;
+    font-size: min(80px, calc((100vw - 36px) / var(--title-em, 2.65))) !important;
+    margin-right: 0 !important;
+  }
+
+  /* Contact */
+  .contact-hero {
+    margin: auto 0 24px !important;
+    padding-top: 16px !important;
+  }
+
+  .contact-title-wrap {
+    font-size: min(88px, calc((100vw - 36px) / var(--title-em, 3.55))) !important;
+    margin-right: 0 !important;
+  }
+
+  .rw {
+    grid-template-columns: 1fr !important;
+    gap: 4px !important;
+    padding: 12px 0 !important;
+  }
+
+  .rw .mono {
+    font-size: 13px !important;
+    color: #666;
+  }
+
+  .rw a {
+    font-size: clamp(20px, 6vw, 26px) !important;
+    word-break: break-word;
+  }
+
+  /* Artist, Ad & Sub-project headers, embeds, pagination */
+  .artist-head {
+    margin-bottom: 40px !important;
+    gap: 18px !important;
+  }
+
+  .artist-head .stretch-wrap {
+    font-size: min(var(--desktop-fs, 68px), 68px, calc((100vw - 36px - 30px) / var(--title-em, 6))) !important;
+  }
+
+  .artist-meta p.mono {
+    margin-bottom: 8px !important;
+  }
+
+  .project-title,
+  .ph-t {
+    font-size: clamp(24px, 7vw, 32px) !important;
+    line-height: 1.06 !important;
+  }
+
+  .artist-role-only {
+    font-size: 18px !important;
+  }
+
+  .artist-idx {
+    margin: 4px 0 0 8px !important;
+    font-size: 13px !important;
+  }
+
+  .subproject-head {
+    margin-bottom: 28px !important;
+  }
+
+  .subproject-back {
+    margin-bottom: 24px !important;
+  }
+
+  .subproject-h1 {
+    font-size: clamp(36px, 10vw, 52px) !important;
+    line-height: 1.02 !important;
+  }
+
+  .project-section {
+    margin-bottom: 64px !important;
+  }
+
+  .project-section--last {
+    margin-bottom: 0 !important;
+  }
+
+  .more {
+    font-size: 15px !important;
+  }
+
+  .video-stage {
+    max-width: 100% !important;
+  }
+
+  .video-stage-vertical {
+    max-width: min(100%, 340px) !important;
+  }
+
+  .wide-banner-img {
+    aspect-ratio: 16 / 9 !important;
+  }
+
+  .pager {
+    margin-top: 48px !important;
+    font-size: clamp(17px, 4.8vw, 22px) !important;
+    gap: 12px !important;
+  }
+
+  .pager a:last-child {
+    margin-left: auto;
+    text-align: right;
+  }
+
+  .pager .sn {
+    font-size: 11px !important;
+  }
+
+  /* Asymmetric Editorial Grid Choreography on Mobile */
+  .editorial-grid,
+  .editorial-grid--spacious,
+  .g {
+    column-gap: 12px !important;
+    row-gap: 24px !important;
+  }
+
+  .m-full {
+    grid-column: 1 / -1 !important;
+    margin-top: 0 !important;
+  }
+
+  .m-left-wide {
+    grid-column: 1 / span 11 !important;
+    margin-top: 0 !important;
+  }
+
+  .m-right-wide {
+    grid-column: 2 / span 11 !important;
+    margin-top: 0 !important;
+  }
+
+  .m-left {
+    grid-column: 1 / span 9 !important;
+    margin-top: 0 !important;
+  }
+
+  .m-right {
+    grid-column: 4 / span 9 !important;
+    margin-top: 0 !important;
+  }
+
+  .m-center {
+    grid-column: 3 / span 8 !important;
+    margin-top: 0 !important;
+  }
+
+  .m-pair-l {
+    grid-column: 1 / span 6 !important;
+    margin-top: 0 !important;
+  }
+
+  .m-pair-r {
+    grid-column: 7 / span 6 !important;
+    margin-top: 28px !important;
+  }
+
+  .sig-wrap {
+    margin-top: 24px !important;
+  }
+
+  .sig-wrap img {
+    width: 140px !important;
+  }
+}
+
+/* Short landscape viewport guard */
+@media (max-height: 560px) {
+  .video-stage {
+    max-width: min(100%, 720px) !important;
+  }
+
+  .video-stage-vertical {
+    max-width: 280px !important;
+  }
+}

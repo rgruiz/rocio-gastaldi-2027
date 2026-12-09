@@ -1,0 +1,266 @@
+/* Base styles, typography, shared header/footer, institutional pages (About & Contact) */
+
+body {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+a:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 4px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  left: 16px;
+  top: 16px;
+  z-index: 100;
+  padding: 10px 16px;
+  background: #000;
+  color: #fff;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  transform: translateY(-200%);
+  transition: transform 0.15s ease;
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+  outline: 2px solid #000;
+  outline-offset: 2px;
+}
+
+.mono {
+  font-size: 16px;
+  font-weight: 300;
+  letter-spacing: 0.01em;
+}
+
+.about-page .mono {
+  font-weight: 400;
+}
+
+.u:hover {
+  text-decoration: underline;
+}
+
+.sn {
+  font-size: 13px;
+  font-weight: 300;
+  vertical-align: top;
+  margin-left: 4px;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.cap {
+  margin: 10px 0 0;
+  font-size: 16px;
+  font-weight: 300;
+}
+
+.cap b {
+  font-weight: 500;
+}
+
+/* Page wrapper */
+.page {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  background: #fff;
+  color: #000;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 28px 48px 48px;
+}
+
+.page--fullheight {
+  padding: 28px 48px 32px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Shared inner header */
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 32px;
+}
+
+.site-logo {
+  display: block;
+}
+
+.site-logo img {
+  display: block;
+  width: 200px;
+  height: auto;
+}
+
+.site-header nav {
+  display: flex;
+  gap: 32px;
+  font-size: 16px;
+}
+
+.site-header nav a.is-active {
+  text-decoration: underline;
+}
+
+/* Shared bottom pagination */
+.pager {
+  margin-top: 64px;
+  border-top: 1px solid #000;
+  padding-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.pager--md {
+  margin-top: 80px;
+}
+
+.pager--lg {
+  margin-top: 120px;
+}
+
+/* ==========================================================================
+   About (about.html)
+   ========================================================================== */
+.about-main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 48px;
+}
+
+.about-copy {
+  align-self: center;
+  max-width: 560px;
+  font-size: 20px;
+  line-height: 1.3;
+  font-weight: 300;
+}
+
+.lang-label {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: #6b6b6b;
+}
+
+.about-es {
+  margin: 0 0 64px;
+}
+
+.about-en {
+  margin: 0;
+}
+
+.about-title-wrap {
+  --title-em: 2.65;
+  align-self: end;
+  margin-right: -4px;
+  font-size: clamp(70px, min(calc((100vh - 200px) / 1.86), 13vw), 190px);
+  height: calc(0.716em * 2.6);
+}
+
+/* ==========================================================================
+   Contact (contact.html)
+   ========================================================================== */
+.contact-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.contact-hero {
+  margin: auto 0 32px;
+  padding-top: 24px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.contact-title-wrap {
+  --title-em: 3.55;
+  margin-right: -4px;
+  font-size: clamp(80px, calc((100vh - 390px) / 1.86), 190px);
+  height: calc(0.716em * 2.6);
+}
+
+.about-title-wrap h1,
+.contact-title-wrap h1 {
+  margin: 0;
+  font-size: 1em;
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  transform: scaleY(2.6);
+  transform-origin: 100% 0;
+  color: #000;
+}
+
+.rw {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  align-items: baseline;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid #000;
+}
+
+.rw--first {
+  border-top: 0;
+}
+
+.rw--last {
+  border-bottom: 1px solid #000;
+}
+
+.rw a {
+  font-size: 32px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+}
+
+.rw a:hover {
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
