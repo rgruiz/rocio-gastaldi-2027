@@ -142,6 +142,11 @@ a:focus-visible {
   letter-spacing: -0.02em;
 }
 
+.pager a:hover .pager-label,
+.pager a:focus-visible .pager-label {
+  text-decoration: underline;
+}
+
 .pager--md {
   margin-top: 80px;
 }
