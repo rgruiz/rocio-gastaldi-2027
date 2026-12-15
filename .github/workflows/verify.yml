@@ -22,4 +22,4 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y webp
 
       - name: Verify generated files and run validations
-        run: npm run check
+        run: npm run check && npm test

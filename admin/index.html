@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Editor — Rocío Gastaldi</title>
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+
+<section id="login-view" class="login-shell" hidden>
+  <div class="login-card">
+    <img class="brand-logo" src="/assets/img/rocio-gastaldi-logo.svg" alt="Rocío Gastaldi">
+    <p class="mono muted">editor privado (preview develop → main)</p>
+    <form id="login-form" class="login-form">
+      <label class="sr-only" for="password-input">Contraseña</label>
+      <input id="password-input" type="password" autocomplete="current-password" placeholder="Contraseña de editor" required>
+      <button type="submit" class="btn btn--primary" id="login-btn">Entrar</button>
+    </form>
+    <p id="login-error" class="error-msg" role="alert" hidden></p>
+  </div>
+</section>
+
+<div id="app-view" class="admin-shell" hidden>
+  <header class="admin-header">
+    <div class="admin-brand">
+      <a href="/" target="_blank" rel="noopener noreferrer">
+        <img class="brand-logo" src="/assets/img/rocio-gastaldi-logo.svg" alt="Rocío Gastaldi">
+      </a>
+      <span class="mono muted">editor</span>
+    </div>
+
+    <div class="admin-actions">
+      <span id="status-pill" class="status-pill">Cargando...</span>
+      <a id="preview-link" class="btn" href="#" target="_blank" rel="noopener noreferrer" hidden>Ver Preview ↗</a>
+      <button id="publish-btn" class="btn btn--primary" type="button" disabled>Publicar en el sitio</button>
+      <button id="logout-btn" class="btn btn--ghost" type="button">Salir</button>
+    </div>
+  </header>
+
+  <main class="admin-grid">
+    <section class="panel chat-panel" aria-label="Asistente de edición">
+      <div class="panel-head">
+        <span class="mono">(asistente ia)</span>
+        <span class="mono muted">los cambios se guardan primero en develop</span>
+      </div>
+
+      <div id="chat-messages" class="chat-messages" aria-live="polite">
+        <div class="msg msg--ai">
+          <p>Hola Rocío. Decime qué querés sumar, editar o reordenar en el sitio. Si querés agregar fotos, arrastralas abajo antes de enviar.</p>
+        </div>
+      </div>
+
+      <div id="proposal-box" class="proposal-box" hidden>
+        <p class="mono">cambios propuestos para preview (develop)</p>
+        <ul id="proposal-list" class="proposal-list"></ul>
+        <p id="proposal-commit" class="mono muted proposal-commit"></p>
+        <div class="proposal-actions">
+          <button id="apply-btn" type="button" class="btn btn--primary">Aplicar a preview (develop)</button>
+          <button id="cancel-proposal-btn" type="button" class="btn">Cancelar</button>
+        </div>
+      </div>
+
+      <div class="composer">
+        <div class="prompt-chips">
+          <button type="button" class="chip" data-prompt="Sumá un proyecto nuevo de music video llamado &quot;...&quot; para ..., año 2026, en el puesto #01, link de Vimeo: https://vimeo.com/...">+ Sumar proyecto</button>
+          <button type="button" class="chip" data-prompt="Mové el proyecto de ... al puesto #02 en music">↕ Cambiar orden</button>
+          <button type="button" class="chip" data-prompt="Actualizá el texto en español de /about por: ...">✎ Editar bio</button>
+        </div>
+
+        <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Adjuntar o arrastrar imágenes">
+          <input id="file-input" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+          <span class="mono">Arrastrá fotos acá o <u>elegí archivos</u> (opcional, se optimizan automático)</span>
+        </div>
+
+        <div id="attachments-list" class="attachments-list" hidden></div>
+
+        <form id="chat-form" class="chat-form">
+          <label class="sr-only" for="prompt-input">Pedido para actualizar el sitio</label>
+          <textarea id="prompt-input" rows="2" placeholder="Ej: Sumá a Trueno con 'Tranky Funky' (music video, 2026) en el puesto #04, Vimeo https://vimeo.com/..." required></textarea>
+          <button id="send-btn" type="submit" class="btn btn--primary">Enviar</button>
+        </form>
+      </div>
+    </section>
+
+    <aside class="panel catalog-panel" aria-label="Catálogo actual en develop">
+      <div class="panel-head">
+        <span class="mono">(orden actual en develop)</span>
+        <button id="refresh-btn" type="button" class="btn-link mono">actualizar</button>
+      </div>
+
+      <div class="cat-tabs" role="tablist">
+        <button type="button" class="cat-tab is-active" data-cat="music" role="tab" aria-selected="true">music</button>
+        <span class="muted">/</span>
+        <button type="button" class="cat-tab" data-cat="advertising" role="tab" aria-selected="false">advertising</button>
+      </div>
+
+      <ul id="catalog-list" class="catalog-list"></ul>
+
+      <div id="commits-box" class="commits-box" hidden>
+        <p class="mono muted">pendientes de publicar a producción</p>
+        <ul id="commits-list" class="commits-list"></ul>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<div id="publish-modal" class="modal-backdrop" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <h2 id="modal-title">¿Publicar los cambios en el sitio oficial?</h2>
+    <p class="modal-desc">Esto va a combinar la rama <b>develop</b> hacia <b>main</b> y actualizar <span id="modal-prod-url">rociogastaldi.com</span> en segundos.</p>
+    <div class="modal-actions">
+      <button id="confirm-publish-btn" type="button" class="btn btn--primary">Sí, publicar ahora</button>
+      <button id="cancel-publish-btn" type="button" class="btn">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="/admin/admin.js"></script>
+</body>
+</html>

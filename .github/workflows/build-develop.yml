@@ -1,0 +1,47 @@
+name: Build develop preview assets
+
+on:
+  push:
+    branches: [develop]
+    paths:
+      - "content/**"
+      - "assets/img/**"
+
+permissions:
+  contents: write
+
+jobs:
+  build-develop:
+    if: "!startsWith(github.event.head_commit.message, 'chore(build):')"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout develop
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install WebP tools
+        run: sudo apt-get update && sudo apt-get install -y webp
+
+      - name: Build static site and optimize images
+        run: npm run build
+
+      - name: Validate generated site
+        run: npm run validate
+
+      - name: Commit and push generated files
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "chore(build): regenerar sitio estático y WebP"
+            git push origin develop
+          else
+            echo "No generated changes to commit."
+          fi

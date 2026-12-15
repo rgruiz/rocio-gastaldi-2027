@@ -8,6 +8,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "validate": "node scripts/validate.mjs",
-    "check": "node scripts/build.mjs --check && node scripts/validate.mjs"
+    "check": "node scripts/build.mjs --check && node scripts/validate.mjs",
+    "test": "node scripts/test-admin.mjs"
   }
 }

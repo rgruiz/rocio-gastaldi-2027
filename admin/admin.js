@@ -1,0 +1,510 @@
+const state = {
+  catalog: { music: [], advertising: [] },
+  activeCategory: "music",
+  history: [],
+  attachments: [], // { name, base64, dataUrl, width, height }
+  pendingProposal: null,
+  statusData: null,
+  pollTimer: null
+};
+
+const el = (id) => document.getElementById(id);
+
+function sanitizeFilename(name) {
+  const raw = String(name || "foto.jpg").trim().toLowerCase();
+  const dot = raw.lastIndexOf(".");
+  const ext = dot > 0 ? raw.slice(dot + 1) : "jpg";
+  const base = (dot > 0 ? raw.slice(0, dot) : raw)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9-]+/g, "-")
+    .replace(/^-+|-+$/g, "") || "foto";
+  const validExt = ["jpg", "jpeg", "png", "webp"].includes(ext) ? ext : "jpg";
+  return { base, ext: validExt, name: `${base}.${validExt}` };
+}
+
+async function resizeImageFile(file) {
+  const dataUrl = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error("No se pudo leer la imagen."));
+    reader.readAsDataURL(file);
+  });
+
+  const img = await new Promise((resolve, reject) => {
+    const i = new Image();
+    i.onload = () => resolve(i);
+    i.onerror = () => reject(new Error("Formato de imagen inválido."));
+    i.src = dataUrl;
+  });
+
+  const clean = sanitizeFilename(file.name);
+  const maxDim = 2000;
+  let targetW = img.naturalWidth;
+  let targetH = img.naturalHeight;
+
+  const needsResize = targetW > maxDim || targetH > maxDim || file.size > 1_500_000;
+  if (!needsResize) {
+    const base64 = String(dataUrl).split(",")[1];
+    return { name: clean.name, base64, dataUrl, width: targetW, height: targetH };
+  }
+
+  if (targetW >= targetH && targetW > maxDim) {
+    targetH = Math.round((targetH * maxDim) / targetW);
+    targetW = maxDim;
+  } else if (targetH > targetW && targetH > maxDim) {
+    targetW = Math.round((targetW * maxDim) / targetH);
+    targetH = maxDim;
+  }
+
+  const canvas = document.createElement("canvas");
+  canvas.width = targetW;
+  canvas.height = targetH;
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(img, 0, 0, targetW, targetH);
+
+  const outDataUrl = canvas.toDataURL("image/jpeg", 0.88);
+  const base64 = outDataUrl.split(",")[1];
+  return {
+    name: `${clean.base}.jpg`,
+    base64,
+    dataUrl: outDataUrl,
+    width: targetW,
+    height: targetH
+  };
+}
+
+function addMessage(kind, text) {
+  const box = el("chat-messages");
+  const div = document.createElement("div");
+  div.className = `msg msg--${kind}`;
+  const p = document.createElement("p");
+  p.textContent = text;
+  div.appendChild(p);
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function renderAttachments() {
+  const list = el("attachments-list");
+  list.innerHTML = "";
+  if (state.attachments.length === 0) {
+    list.hidden = true;
+    return;
+  }
+  list.hidden = false;
+  state.attachments.forEach((att, idx) => {
+    const item = document.createElement("div");
+    item.className = "att-item";
+    const img = document.createElement("img");
+    img.src = att.dataUrl;
+    img.alt = att.name;
+    const span = document.createElement("span");
+    span.textContent = `${att.name} (${att.width}×${att.height})`;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "att-remove";
+    btn.setAttribute("aria-label", `Quitar ${att.name}`);
+    btn.textContent = "×";
+    btn.addEventListener("click", () => {
+      state.attachments.splice(idx, 1);
+      renderAttachments();
+    });
+    item.append(img, span, btn);
+    list.appendChild(item);
+  });
+}
+
+async function handleFiles(fileList) {
+  for (const file of Array.from(fileList || [])) {
+    if (!file.type.startsWith("image/")) continue;
+    try {
+      const processed = await resizeImageFile(file);
+      // Avoid duplicate filenames in the same batch
+      if (!state.attachments.some(a => a.name === processed.name)) {
+        state.attachments.push(processed);
+      }
+    } catch (err) {
+      addMessage("error", `No se pudo cargar ${file.name}: ${err.message}`);
+    }
+  }
+  renderAttachments();
+}
+
+function renderCatalog() {
+  const list = el("catalog-list");
+  list.innerHTML = "";
+  const items = state.catalog[state.activeCategory] || [];
+  for (const item of items) {
+    const li = document.createElement("li");
+    li.className = "catalog-row";
+
+    const num = document.createElement("span");
+    num.className = "mono muted";
+    num.textContent = item.num;
+
+    const info = document.createElement("div");
+    const name = document.createElement("div");
+    name.className = "catalog-name";
+    name.textContent = item.title ? `${item.name} — ${item.title}` : item.name;
+    const meta = document.createElement("div");
+    meta.className = "catalog-meta";
+    meta.textContent = `${item.role} · ${item.layout}`;
+    info.append(name, meta);
+
+    const year = document.createElement("span");
+    year.className = "mono muted";
+    year.textContent = item.year;
+
+    li.append(num, info, year);
+    list.appendChild(li);
+  }
+}
+
+function renderBranchStatus(data) {
+  state.statusData = data;
+  const pill = el("status-pill");
+  const previewLink = el("preview-link");
+  const publishBtn = el("publish-btn");
+  const commitsBox = el("commits-box");
+  const commitsList = el("commits-list");
+
+  const wf = data.branch?.latestWorkflow;
+  const aheadBy = data.branch?.aheadBy || 0;
+  const isRunning = wf && (wf.status === "queued" || wf.status === "in_progress");
+  const isFailed = wf && wf.status === "completed" && wf.conclusion && wf.conclusion !== "success";
+
+  pill.className = "status-pill";
+  if (isRunning) {
+    pill.textContent = "Compilando preview…";
+    pill.classList.add("status-pill--building");
+    schedulePoll();
+  } else if (isFailed) {
+    pill.textContent = "Error en el build de develop";
+    pill.classList.add("status-pill--error");
+    clearPoll();
+  } else if (aheadBy > 0) {
+    pill.textContent = `Preview lista (${aheadBy} ${aheadBy === 1 ? "cambio" : "cambios"} sin publicar)`;
+    pill.classList.add("status-pill--ready");
+    clearPoll();
+  } else {
+    pill.textContent = "Al día con producción";
+    clearPoll();
+  }
+
+  if (data.previewUrl) {
+    previewLink.href = data.previewUrl;
+    previewLink.hidden = false;
+  } else {
+    previewLink.hidden = true;
+  }
+
+  publishBtn.disabled = !(aheadBy > 0 && !isRunning && !isFailed);
+
+  const commits = data.branch?.commits || [];
+  if (commits.length > 0) {
+    commitsBox.hidden = false;
+    commitsList.innerHTML = "";
+    for (const c of commits) {
+      const li = document.createElement("li");
+      li.textContent = `${c.sha} — ${c.message}`;
+      commitsList.appendChild(li);
+    }
+  } else {
+    commitsBox.hidden = true;
+  }
+}
+
+function schedulePoll() {
+  if (state.pollTimer) return;
+  state.pollTimer = setTimeout(async () => {
+    state.pollTimer = null;
+    await refreshStatus();
+  }, 4500);
+}
+
+function clearPoll() {
+  if (state.pollTimer) {
+    clearTimeout(state.pollTimer);
+    state.pollTimer = null;
+  }
+}
+
+async function refreshStatus() {
+  try {
+    const res = await fetch("/api/status");
+    if (res.status === 401) {
+      showLogin();
+      return;
+    }
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Error al consultar estado.");
+    state.catalog = data.catalog;
+    renderCatalog();
+    renderBranchStatus(data);
+  } catch (err) {
+    addMessage("error", err.message);
+  }
+}
+
+function showProposal(proposal) {
+  state.pendingProposal = proposal;
+  const list = el("proposal-list");
+  list.innerHTML = "";
+  for (const line of proposal.summary || []) {
+    const li = document.createElement("li");
+    li.textContent = line;
+    list.appendChild(li);
+  }
+  el("proposal-commit").textContent = `Commit en develop: "${proposal.commitMessage}"`;
+  el("proposal-box").hidden = false;
+}
+
+function hideProposal() {
+  state.pendingProposal = null;
+  el("proposal-box").hidden = true;
+}
+
+function showLogin(msg = "") {
+  clearPoll();
+  el("app-view").hidden = true;
+  el("login-view").hidden = false;
+  const errEl = el("login-error");
+  if (msg) {
+    errEl.textContent = msg;
+    errEl.hidden = false;
+  } else {
+    errEl.hidden = true;
+  }
+}
+
+async function showApp() {
+  el("login-view").hidden = true;
+  el("app-view").hidden = false;
+  await refreshStatus();
+}
+
+async function init() {
+  try {
+    const res = await fetch("/api/auth");
+    const data = await res.json();
+    if (!data.configured) {
+      showLogin("Falta configurar ADMIN_PASSWORD y SESSION_SECRET en Cloudflare Pages.");
+      return;
+    }
+    if (data.authenticated) {
+      await showApp();
+    } else {
+      showLogin();
+    }
+  } catch {
+    showLogin("No se pudo conectar con /api/auth.");
+  }
+}
+
+// Login submit
+el("login-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = el("login-btn");
+  const pwd = el("password-input").value;
+  btn.disabled = true;
+  el("login-error").hidden = true;
+  try {
+    const res = await fetch("/api/auth", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password: pwd })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Error al iniciar sesión.");
+    el("password-input").value = "";
+    await showApp();
+  } catch (err) {
+    showLogin(err.message);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+// Logout
+el("logout-btn").addEventListener("click", async () => {
+  await fetch("/api/auth", { method: "DELETE" });
+  showLogin();
+});
+
+// Catalog tabs & refresh
+document.querySelectorAll(".cat-tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".cat-tab").forEach(t => {
+      t.classList.remove("is-active");
+      t.setAttribute("aria-selected", "false");
+    });
+    tab.classList.add("is-active");
+    tab.setAttribute("aria-selected", "true");
+    state.activeCategory = tab.dataset.cat;
+    renderCatalog();
+  });
+});
+
+el("refresh-btn").addEventListener("click", () => refreshStatus());
+
+// Example prompt chips
+document.querySelectorAll(".chip").forEach(chip => {
+  chip.addEventListener("click", () => {
+    el("prompt-input").value = chip.dataset.prompt;
+    el("prompt-input").focus();
+  });
+});
+
+// Drag & drop + file picker
+const dz = el("dropzone");
+const fi = el("file-input");
+dz.addEventListener("click", () => fi.click());
+dz.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    fi.click();
+  }
+});
+dz.addEventListener("dragover", (e) => {
+  e.preventDefault();
+  dz.classList.add("is-dragover");
+});
+dz.addEventListener("dragleave", () => dz.classList.remove("is-dragover"));
+dz.addEventListener("drop", (e) => {
+  e.preventDefault();
+  dz.classList.remove("is-dragover");
+  handleFiles(e.dataTransfer?.files);
+});
+fi.addEventListener("change", () => {
+  handleFiles(fi.files);
+  fi.value = "";
+});
+
+// Chat submit
+el("chat-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const input = el("prompt-input");
+  const prompt = input.value.trim();
+  if (!prompt) return;
+
+  const sendBtn = el("send-btn");
+  sendBtn.disabled = true;
+  hideProposal();
+
+  addMessage("user", prompt + (state.attachments.length ? `\n[Adjuntos: ${state.attachments.map(a => a.name).join(", ")}]` : ""));
+  input.value = "";
+
+  try {
+    const res = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message: prompt,
+        history: state.history,
+        uploadedFiles: state.attachments.map(a => ({ name: a.name, width: a.width, height: a.height }))
+      })
+    });
+    if (res.status === 401) {
+      showLogin();
+      return;
+    }
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Error al procesar el pedido.");
+
+    addMessage("ai", data.reply);
+    state.history.push({ role: "user", text: prompt }, { role: "model", text: data.reply });
+
+    if (data.mode === "proposal") {
+      showProposal(data);
+    }
+  } catch (err) {
+    addMessage("error", err.message);
+  } finally {
+    sendBtn.disabled = false;
+  }
+});
+
+// Apply proposal to develop
+el("apply-btn").addEventListener("click", async () => {
+  if (!state.pendingProposal) return;
+  const applyBtn = el("apply-btn");
+  applyBtn.disabled = true;
+
+  try {
+    const res = await fetch("/api/apply", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        commitMessage: state.pendingProposal.commitMessage,
+        operations: state.pendingProposal.operations,
+        images: state.attachments.map(a => ({ name: a.name, base64: a.base64 }))
+      })
+    });
+    if (res.status === 401) {
+      showLogin();
+      return;
+    }
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Error al guardar en develop.");
+
+    hideProposal();
+    state.attachments = [];
+    renderAttachments();
+
+    addMessage("system", `Guardado en develop (${data.commitSha.slice(0, 7)}). GitHub está compilando el sitio; en ~15 segundos se actualiza la preview.`);
+    await refreshStatus();
+    schedulePoll();
+  } catch (err) {
+    addMessage("error", err.message);
+  } finally {
+    applyBtn.disabled = false;
+  }
+});
+
+el("cancel-proposal-btn").addEventListener("click", () => {
+  hideProposal();
+  addMessage("ai", "Propuesta cancelada. Decime qué querés ajustar.");
+});
+
+// Publish develop -> main modal
+el("publish-btn").addEventListener("click", () => {
+  const url = state.statusData?.prodUrl || "rociogastaldi.com";
+  el("modal-prod-url").textContent = url.replace(/^https?:\/\//, "");
+  el("publish-modal").hidden = false;
+});
+
+el("cancel-publish-btn").addEventListener("click", () => {
+  el("publish-modal").hidden = true;
+});
+
+el("confirm-publish-btn").addEventListener("click", async () => {
+  const btn = el("confirm-publish-btn");
+  btn.disabled = true;
+  try {
+    const res = await fetch("/api/publish", { method: "POST" });
+    if (res.status === 401) {
+      el("publish-modal").hidden = true;
+      showLogin();
+      return;
+    }
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Error al publicar.");
+
+    el("publish-modal").hidden = true;
+    addMessage(
+      "system",
+      data.alreadyUpToDate
+        ? "Producción ya estaba al día con develop."
+        : `Publicado en producción (main). En unos segundos se verá reflejado en ${data.prodUrl}.`
+    );
+    await refreshStatus();
+  } catch (err) {
+    el("publish-modal").hidden = true;
+    addMessage("error", err.message);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+init();

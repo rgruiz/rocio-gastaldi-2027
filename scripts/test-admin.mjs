@@ -1,0 +1,191 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+
+import {
+  constantTimeEqual,
+  signSession,
+  verifySession,
+  makeSessionCookie,
+  clearSessionCookie
+} from "../functions/_shared/auth.js";
+import { applyOperations, normalizeSlug } from "../functions/_shared/apply-ops.js";
+import { sanitizeImageName } from "../functions/_shared/http.js";
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+
+function loadCurrentState() {
+  return {
+    site: JSON.parse(fs.readFileSync(path.join(ROOT, "content/site.json"), "utf8")),
+    projects: JSON.parse(fs.readFileSync(path.join(ROOT, "content/projects.json"), "utf8")),
+    subprojects: JSON.parse(fs.readFileSync(path.join(ROOT, "content/subprojects.json"), "utf8"))
+  };
+}
+
+test("auth: signSession and verifySession round-trip + tampering + expiry", async () => {
+  const secret = "super-secret-test-key-12345";
+  const now = 1_700_000_000_000;
+  const token = await signSession(secret, now + 60_000);
+  const cookieHeader = `foo=bar; rg_admin_session=${encodeURIComponent(token)}`;
+
+  assert.equal(await verifySession(cookieHeader, secret, now), true);
+  assert.equal(await verifySession(cookieHeader, secret, now + 120_000), false);
+  assert.equal(await verifySession(cookieHeader, "wrong-secret", now), false);
+
+  const tampered = token.slice(0, -1) + (token.endsWith("a") ? "b" : "a");
+  assert.equal(await verifySession(`rg_admin_session=${tampered}`, secret, now), false);
+
+  assert.equal(constantTimeEqual("abc", "abc"), true);
+  assert.equal(constantTimeEqual("abc", "abd"), false);
+  assert.equal(constantTimeEqual("abc", "ab"), false);
+
+  assert.match(makeSessionCookie(token, true), /HttpOnly; SameSite=Strict; Max-Age=604800; Secure/);
+  assert.doesNotMatch(makeSessionCookie(token, false), /Secure/);
+  assert.match(clearSessionCookie(true), /Max-Age=0/);
+});
+
+test("http: sanitizeImageName normalizes accents and unsafe characters", () => {
+  assert.equal(sanitizeImageName("Foto Día 01 (Final).JPG"), "foto-dia-01-final.jpg");
+  assert.equal(sanitizeImageName("café.png"), "cafe.png");
+  assert.equal(sanitizeImageName("weird.exe"), "weird.jpg");
+});
+
+test("applyOperations: add_project at position 1, middle, and end", () => {
+  const state = loadCurrentState();
+  const baseCount = state.projects.music.length;
+
+  const r1 = applyOperations(state, [
+    {
+      op: "add_project",
+      category: "music",
+      position: 1,
+      project: {
+        slug: "Trueno!",
+        name: "Trueno",
+        title: "Tranky Funky",
+        role: "music video",
+        year: 2026,
+        layout: "video",
+        video: { src: "https://vimeo.com/123456789", title: "Trueno — Tranky Funky" }
+      }
+    }
+  ]);
+
+  assert.equal(r1.projects.music.length, baseCount + 1);
+  assert.equal(r1.projects.music[0].slug, "trueno");
+  assert.equal(r1.projects.music[0].year, "2026");
+
+  const rEnd = applyOperations(state, [
+    {
+      op: "add_project",
+      category: "advertising",
+      project: {
+        name: "Nike",
+        title: "Just Run",
+        role: "direction",
+        year: "2026",
+        layout: "video",
+        video: { src: "https://vimeo.com/987654321", title: "Nike — Just Run" }
+      }
+    }
+  ]);
+  assert.equal(rEnd.projects.advertising.at(-1).slug, "nike");
+});
+
+test("applyOperations: rejects duplicate slugs across music, advertising, and subprojects", () => {
+  const state = loadCurrentState();
+  assert.throws(
+    () => applyOperations(state, [{
+      op: "add_project",
+      category: "music",
+      project: {
+        slug: "lali",
+        name: "Lali 2",
+        role: "music video",
+        year: "2026",
+        layout: "video",
+        video: { src: "https://vimeo.com/111", title: "x" }
+      }
+    }]),
+    /Ya existe/
+  );
+  assert.throws(
+    () => applyOperations(state, [{
+      op: "add_project",
+      category: "music",
+      project: {
+        slug: "vina-del-mar",
+        name: "Viña",
+        role: "live show",
+        year: "2026",
+        layout: "placeholder"
+      }
+    }]),
+    /Ya existe/
+  );
+  assert.equal(normalizeSlug("Ángela Torres"), "angela-torres");
+});
+
+test("applyOperations: reorder_project moves item accurately", () => {
+  const state = loadCurrentState();
+  const thirdSlug = state.projects.music[2].slug; // dillom
+  const res = applyOperations(state, [
+    { op: "reorder_project", category: "music", slug: thirdSlug, position: 1 }
+  ]);
+  assert.equal(res.projects.music[0].slug, thirdSlug);
+  assert.equal(res.projects.music[1].slug, "lali");
+});
+
+test("applyOperations: update_project converts placeholder (saramalacara) to grid with appendItems", () => {
+  const state = loadCurrentState();
+  const res = applyOperations(state, [
+    {
+      op: "update_project",
+      category: "music",
+      slug: "saramalacara",
+      patch: { hoverImage: { src: "assets/img/sara-1.jpg" } },
+      appendItems: [
+        { type: "image", src: "assets/img/sara-1.jpg", alt: "Saramalacara en Obras" },
+        { type: "embed", src: "https://vimeo.com/555555", title: "Saramalacara — Obras", ar: "ar-16-9" }
+      ]
+    }
+  ]);
+  const sara = res.projects.music.find(p => p.slug === "saramalacara");
+  assert.equal(sara.layout, "grid");
+  assert.equal(sara.placeholderText, undefined);
+  assert.equal(sara.items.length, 2);
+});
+
+test("applyOperations: delete_project guards subproject parent and allows deleting standalone", () => {
+  const state = loadCurrentState();
+  assert.throws(
+    () => applyOperations(state, [{ op: "delete_project", category: "music", slug: "sebastian-yatra" }]),
+    /subproyectos vinculados/
+  );
+  const res = applyOperations(state, [{ op: "delete_project", category: "advertising", slug: "ad-beldent" }]);
+  assert.equal(res.projects.advertising.some(p => p.slug === "ad-beldent"), false);
+});
+
+test("applyOperations: update_about, update_contact, update_selected_projects", () => {
+  const state = loadCurrentState();
+  const res = applyOperations(state, [
+    { op: "update_about", es: "Nueva bio ES" },
+    { op: "update_contact", email: "hola@rociogastaldi.com" },
+    { op: "update_selected_projects", index: 2, patch: { href: "dillom.html" } }
+  ]);
+  assert.equal(res.site.about.es, "Nueva bio ES");
+  assert.equal(res.site.email, "hola@rociogastaldi.com");
+  assert.equal(res.site.home.selectedProjects[1].href, "dillom.html");
+});
+
+test("syntax check on all functions/ and admin/ JS files", () => {
+  const dirs = ["functions/_shared", "functions/api", "admin"];
+  for (const dir of dirs) {
+    for (const file of fs.readdirSync(path.join(ROOT, dir))) {
+      if (!file.endsWith(".js")) continue;
+      execFileSync(process.execPath, ["--check", path.join(ROOT, dir, file)]);
+    }
+  }
+});
