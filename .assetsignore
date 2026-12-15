@@ -1,0 +1,14 @@
+.git
+.github
+.gitignore
+.assetsignore
+AGENTS.md
+ADMIN-SETUP.md
+LEEME-PROGRAMADOR.md
+package.json
+wrangler.jsonc
+worker.js
+content
+functions
+scripts
+node_modules

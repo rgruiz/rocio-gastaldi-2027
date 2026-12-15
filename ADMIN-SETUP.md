@@ -1,20 +1,21 @@
 # Guía de configuración — Panel Admin (`/admin/`) y Preview (`develop` → `main`)
 
-Esta guía explica cómo dejar funcionando el sitio en **Cloudflare Pages** con costo **US$ 0/mes** de hosting y el panel privado `/admin/` para que Rocío actualice su portfolio por chat IA.
+Esta guía explica cómo dejar funcionando el sitio en **Cloudflare Workers & Pages** (formato actual **Workers con Static Assets**, con costo **US$ 0/mes** de hosting) y el panel privado `/admin/` para que Rocío actualice su portfolio por chat IA.
 
 ---
 
-## 1. Conectar el repositorio a Cloudflare Pages
+## 1. Conectar el repositorio a Cloudflare (Workers & Pages)
 
-1. Entrar a [Cloudflare Dashboard](https://dash.cloudflare.com/) → **Workers & Pages → Create → Pages → Connect to Git**.
-2. Elegir el repositorio `rgruiz/rocio-gastaldi-2027`.
-3. Configurar los ajustes de build:
-   - **Production branch:** `main`
-   - **Build command:** *(dejar vacío)* — los HTML, CSS y WebP ya vienen compilados en el repo.
-   - **Build output directory:** `.` (o `/` según la pantalla).
-4. En **Settings → Builds & deployments → Branch deployments**, asegurarse de que las previews de ramas estén activadas (`All non-production branches` o incluir `develop`).
-   - Cada push a `develop` generará automáticamente la preview en `https://develop.<proyecto>.pages.dev`.
-   - Cada merge a `main` publicará producción en `https://rociogastaldi.com` (una vez conectado el dominio en **Custom domains**).
+1. Entrar a [Cloudflare Dashboard](https://dash.cloudflare.com/) → **Compute → Workers & Pages → Create application**.
+2. Elegir conectar el repositorio Git `rgruiz/rocio-gastaldi-2027` (o **Import a repository**).
+3. En la configuración de **Build**:
+   - **Project name:** `rocio-gastaldi` (queda `rocio-gastaldi.<tu-subdominio>.workers.dev`).
+   - **Production branch:** `main`.
+   - **Build command:** *(vacío)* — los HTML, CSS y WebP ya vienen compilados en el repo.
+   - **Deploy command:** `npx wrangler deploy` *(Cloudflare suele prellenar `npx wrangler deploy`; lee automáticamente `wrangler.jsonc`, `worker.js` y `.assetsignore`)*.
+4. En **Settings → Build → Branch control** (o **Builds**), asegurarse de que las **Preview URLs / Branch builds** estén activadas para `develop`.
+   - En la pestaña **Deployments** vas a ver cada deploy de `main` (Production) y de `develop` (Preview), con su URL exacta (`https://develop-rocio-gastaldi.<tu-subdominio>.workers.dev` o similar según tu cuenta).
+5. Para conectar el dominio propio (`rociogastaldi.com`), ir a **`rocio-gastaldi` → Domains → + Add Domain** y seguir los pasos DNS (SSL automático y gratuito).
 
 ---
 
@@ -34,15 +35,15 @@ Esta guía explica cómo dejar funcionando el sitio en **Cloudflare Pages** con 
 ## 3. Crear la clave de Gemini (`GEMINI_API_KEY`)
 
 1. Ir a [Google AI Studio](https://aistudio.google.com/apikey) con tu cuenta de Google.
-2. Hacer clic en **Create API key** y copiar la clave.
+2. Hacer clic en **Create API key**, crear/seleccionar un proyecto de Google Cloud (ej. `rocio-gastaldi-admin`) y copiar la clave.
    - Con el **Free Tier** el costo es **US$ 0** (límites de uso diario más que suficientes para actualizaciones de portfolio).
    - Si más adelante preferís privacidad total (sin entrenamiento) y límites altos, podés asociar facturación en Google Cloud (~US$ 0.01–0.02 por actualización con `gemini-2.5-flash`).
 
 ---
 
-## 4. Configurar variables de entorno en Cloudflare Pages
+## 4. Configurar variables de entorno en Cloudflare
 
-En **Cloudflare Pages → tu proyecto → Settings → Variables and Secrets** agregar (tanto en **Production** como en **Preview**, marcando como **Secret** las claves):
+En **`rocio-gastaldi` → Settings → Variables and Secrets** agregar (marcando como **Secret** las claves privadas; si tu vista separa Production/Preview, cargarlas en ambos):
 
 | Variable | Tipo | Valor |
 |---|---|---|
@@ -50,13 +51,13 @@ En **Cloudflare Pages → tu proyecto → Settings → Variables and Secrets** a
 | `SESSION_SECRET` | Secret | Cadena aleatoria larga (ej. salida de `openssl rand -hex 32`) |
 | `GITHUB_TOKEN` | Secret | El token Fine-grained de GitHub del paso 2 |
 | `GEMINI_API_KEY` | Secret | La API key de Google AI Studio del paso 3 |
-| `GITHUB_OWNER` | Variable | `rgruiz` |
-| `GITHUB_REPO` | Variable | `rocio-gastaldi-2027` |
-| `GEMINI_MODEL` | Variable | `gemini-2.5-flash` *(opcional; ese es el default)* |
-| `PREVIEW_URL` | Variable | URL de preview de `develop`, ej. `https://develop.<tu-proyecto>.pages.dev` |
-| `PROD_URL` | Variable | `https://rociogastaldi.com` |
+| `GITHUB_OWNER` | Text | `rgruiz` |
+| `GITHUB_REPO` | Text | `rocio-gastaldi-2027` |
+| `GEMINI_MODEL` | Text | `gemini-2.5-flash` *(opcional; ese es el default)* |
+| `PREVIEW_URL` | Text | URL exacta de preview de `develop` que muestra **Deployments** (ej. `https://develop-rocio-gastaldi.<subdominio>.workers.dev`) |
+| `PROD_URL` | Text | `https://rociogastaldi.com` |
 
-*(Nota: tras guardar variables nuevas en Cloudflare Pages, hacé un redeploy o push para que las Functions las tomen.)*
+*(Nota: tras guardar variables nuevas, hacer clic en **Deploy** / redeploy para que la versión activa tome las variables).*
 
 ---
 
@@ -69,7 +70,7 @@ En **GitHub → Settings → Branches → Branch protection rules** para `main`:
 
 ## 6. Cómo lo usa Rocío
 
-1. Entra a `https://rociogastaldi.com/admin/` (o en local/preview) e ingresa con `ADMIN_PASSWORD`.
+1. Entra a `https://rociogastaldi.com/admin/` (o en la URL de preview `.../admin/`) e ingresa con `ADMIN_PASSWORD`.
 2. Arrastra las fotos nuevas (se redimensionan y optimizan en su navegador antes de subir) y escribe su pedido en español.
 3. Revisa el resumen de cambios propuesto por la IA y hace clic en **Aplicar a preview (develop)**.
 4. En ~15 segundos GitHub Actions genera las páginas HTML + WebPs y Cloudflare actualiza la preview; Rocío hace clic en **Ver Preview ↗**.

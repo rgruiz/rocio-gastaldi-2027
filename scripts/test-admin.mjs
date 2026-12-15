@@ -13,6 +13,7 @@ import {
 } from "../functions/_shared/auth.js";
 import { applyOperations, normalizeSlug } from "../functions/_shared/apply-ops.js";
 import { sanitizeImageName } from "../functions/_shared/http.js";
+import worker from "../worker.js";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 
@@ -180,7 +181,33 @@ test("applyOperations: update_about, update_contact, update_selected_projects", 
   assert.equal(res.site.home.selectedProjects[1].href, "dillom.html");
 });
 
-test("syntax check on all functions/ and admin/ JS files", () => {
+test("worker: routes /api/* and delegates static requests to ASSETS", async () => {
+  const mockAssets = {
+    async fetch(req) {
+      return new Response(`ASSET:${new URL(req.url).pathname}`, { status: 200 });
+    }
+  };
+
+  const authRes = await worker.fetch(new Request("https://example.com/api/auth"), { ASSETS: mockAssets });
+  assert.equal(authRes.status, 200);
+  assert.deepEqual(await authRes.json(), { authenticated: false, configured: false });
+
+  const notFoundRes = await worker.fetch(new Request("https://example.com/api/inexistente"), { ASSETS: mockAssets });
+  assert.equal(notFoundRes.status, 404);
+
+  const methodErrRes = await worker.fetch(
+    new Request("https://example.com/api/status", { method: "DELETE" }),
+    { ASSETS: mockAssets }
+  );
+  assert.equal(methodErrRes.status, 405);
+
+  const assetRes = await worker.fetch(new Request("https://example.com/index.html"), { ASSETS: mockAssets });
+  assert.equal(assetRes.status, 200);
+  assert.equal(await assetRes.text(), "ASSET:/index.html");
+});
+
+test("syntax check on all functions/, admin/, and worker.js files", () => {
+  execFileSync(process.execPath, ["--check", path.join(ROOT, "worker.js")]);
   const dirs = ["functions/_shared", "functions/api", "admin"];
   for (const dir of dirs) {
     for (const file of fs.readdirSync(path.join(ROOT, dir))) {
