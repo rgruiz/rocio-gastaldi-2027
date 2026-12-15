@@ -73,30 +73,32 @@
 }
 
 /* Title width ratios per artist / brand */
-.t-1915         { --title-em: 2.3; }
-.t-beldent      { --title-em: 3.6; }
-.t-burgerking   { --title-em: 5.5; }
-.t-gatorade     { --title-em: 4.1; }
-.t-quilmes      { --title-em: 3.8; }
-.t-smirnoff     { --title-em: 3.9; }
-.t-angela       { --title-em: 6.4; }
-.t-broke        { --title-em: 6.0; }
-.t-ca7riel      { --title-em: 10.9; --desktop-fs: 80px; }
-.t-chita        { --title-em: 2.4; }
-.t-dante        { --title-em: 6.6; }
-.t-dillom       { --title-em: 2.85; }
-.t-ecko         { --title-em: 6.0; }
-.t-emilia       { --title-em: 2.85; }
-.t-emma         { --title-em: 7.5; }
-.t-k4           { --title-em: 1.4; }
-.t-khea         { --title-em: 2.4; }
-.t-lali         { --title-em: 1.8; }
-.t-maria        { --title-em: 6.4; }
-.t-nathy        { --title-em: 6.0; }
-.t-saramalacara { --title-em: 6.0; }
-.t-yatra        { --title-em: 7.0; }
-.t-taichu       { --title-em: 3.0; }
-.t-tiago        { --title-em: 4.8; }
+/* BEGIN GENERATED:title-widths */
+.t-lali          { --title-em: 1.8; }
+.t-maria         { --title-em: 6.4; }
+.t-dillom        { --title-em: 2.85; }
+.t-yatra         { --title-em: 7; }
+.t-taichu        { --title-em: 3; }
+.t-saramalacara  { --title-em: 6; }
+.t-nathy         { --title-em: 6; }
+.t-ca7riel       { --title-em: 10.9; --desktop-fs: 80px; }
+.t-emilia        { --title-em: 2.85; }
+.t-angela        { --title-em: 6.4; }
+.t-chita         { --title-em: 2.4; }
+.t-dante         { --title-em: 6.6; }
+.t-emma          { --title-em: 7.5; }
+.t-tiago         { --title-em: 4.8; }
+.t-1915          { --title-em: 2.3; }
+.t-broke         { --title-em: 6; }
+.t-k4            { --title-em: 1.4; }
+.t-khea          { --title-em: 2.4; }
+.t-ecko          { --title-em: 6; }
+.t-gatorade      { --title-em: 4.1; }
+.t-burgerking    { --title-em: 5.5; }
+.t-smirnoff      { --title-em: 3.9; }
+.t-quilmes       { --title-em: 3.8; }
+.t-beldent       { --title-em: 3.6; }
+/* END GENERATED:title-widths */
 
 /* Sub-project headers & multi-section artist headers */
 .subproject-head {

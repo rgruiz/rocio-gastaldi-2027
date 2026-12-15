@@ -1,0 +1,457 @@
+[
+  {
+    "slug": "vina-del-mar",
+    "parentSlug": "sebastian-yatra",
+    "parentName": "Sebastian Yatra",
+    "role": "live show",
+    "year": "2025",
+    "title": "Viña del Mar",
+    "pagerSize": "lg",
+    "backLabel": "Back to Sebastian Yatra",
+    "nextLink": {
+      "href": "entre-tanta-gente.html",
+      "label": "Entre Tanta Gente"
+    },
+    "seo": {
+      "title": "Sebastian Yatra — Viña del Mar Live Show | Rocío Gastaldi",
+      "description": "Live show creative direction and stage design by Rocío Gastaldi for Sebastian Yatra with orchestra at Festival de Viña del Mar (2025).",
+      "genre": "Live show",
+      "schemaName": "Sebastian Yatra — Viña del Mar"
+    },
+    "gridClass": "g editorial-grid",
+    "items": [
+      {
+        "type": "image",
+        "src": "assets/img/webp/vina-main-hq.webp",
+        "alt": "Sebastian Yatra with the orchestra under blue light beams, Viña del Mar",
+        "ar": "ar-3-2",
+        "gc": "gc-1-12",
+        "mobile": "m-full",
+        "stagger": null,
+        "sizes": "(max-width: 680px) 92vw, 94vw",
+        "fetchpriority": "high"
+      },
+      {
+        "type": "videoLoop",
+        "src": "assets/video/vina-render-stage.mp4",
+        "poster": "assets/img/posters/vina-render-stage.webp",
+        "ariaLabel": "Sebastian Yatra — Viña del Mar stage design render loop",
+        "ar": "ar-16-9",
+        "gc": "gc-1-8",
+        "mobile": "m-left-wide",
+        "stagger": null
+      },
+      {
+        "type": "image",
+        "src": "assets/img/webp/vina-with-rocio.webp",
+        "alt": "Sebastian Yatra and Rocío Gastaldi at the Quinta Vergara",
+        "ar": "ar-1030-1066",
+        "gc": "gc-9-4",
+        "mobile": "m-right",
+        "stagger": "mt-40",
+        "sizes": "(max-width: 680px) 70vw, 31vw",
+        "loading": "lazy"
+      },
+      {
+        "type": "image",
+        "src": "assets/img/webp/vina-white-suit.webp",
+        "alt": "Sebastian Yatra in a white suit on stage",
+        "ar": "ar-1080-1349",
+        "gc": "gc-1-6",
+        "mobile": "m-pair-l",
+        "stagger": null,
+        "sizes": "(max-width: 680px) 46vw, 47vw",
+        "loading": "lazy"
+      },
+      {
+        "type": "videoLoop",
+        "src": "assets/video/vina-show-vertical.mp4",
+        "poster": "assets/img/posters/vina-show-vertical.webp",
+        "ariaLabel": "Sebastian Yatra — Viña del Mar vertical live show loop",
+        "ar": "ar-9-16",
+        "gc": "gc-8-4",
+        "mobile": "m-pair-r",
+        "stagger": "mt-40"
+      },
+      {
+        "type": "image",
+        "src": "assets/img/webp/vina-guitar-steps.webp",
+        "alt": "Acoustic moment on clear steps",
+        "ar": "ar-1080-1349",
+        "gc": "gc-1-4",
+        "mobile": "m-pair-l",
+        "stagger": null,
+        "sizes": "(max-width: 680px) 46vw, 31vw",
+        "loading": "lazy"
+      },
+      {
+        "type": "image",
+        "src": "assets/img/webp/vina-guitar-blue.webp",
+        "alt": "Sebastian Yatra with guitar against blue screen content",
+        "ar": "ar-1080-1349",
+        "gc": "gc-5-4",
+        "mobile": "m-pair-r",
+        "stagger": "mt-40",
+        "sizes": "(max-width: 680px) 46vw, 31vw",
+        "loading": "lazy"
+      },
+      {
+        "type": "image",
+        "src": "assets/img/webp/vina-awards.webp",
+        "alt": "Sebastian Yatra with the Gaviota de Oro and Gaviota de Plata",
+        "ar": "ar-4-5",
+        "gc": "gc-9-4",
+        "mobile": "m-right",
+        "stagger": null,
+        "sizes": "(max-width: 680px) 70vw, 31vw",
+        "loading": "lazy"
+      },
+      {
+        "type": "image",
+        "src": "assets/img/webp/vina-stage-plans.webp",
+        "alt": "Stage design plans and orchestra layout",
+        "ar": "ar-1080-607",
+        "gc": "gc-1-7",
+        "mobile": "m-full",
+        "stagger": null,
+        "sizes": "(max-width: 680px) 92vw, 55vw",
+        "loading": "lazy"
+      },
+      {
+        "type": "videoLoop",
+        "src": "assets/video/vina-model.mp4",
+        "poster": "assets/img/posters/vina-model.webp",
+        "ariaLabel": "Sebastian Yatra — Viña del Mar 3D stage model loop",
+        "ar": "ar-16-9",
+        "gc": "gc-8-5",
+        "mobile": "m-right-wide",
+        "stagger": "mt-40"
+      }
+    ]
+  },
+  {
+    "slug": "entre-tanta-gente",
+    "parentSlug": "sebastian-yatra",
+    "parentName": "Sebastian Yatra",
+    "role": "live show",
+    "year": "2025",
+    "title": "Entre Tanta Gente — tour",
+    "pagerSize": "lg",
+    "backLabel": "Back to Sebastian Yatra",
+    "nextLink": {
+      "href": "#",
+      "label": "Viña del Mar"
+    },
+    "seo": {
+      "title": "Sebastian Yatra — Entre Tanta Gente Tour | Rocío Gastaldi",
+      "description": "Live tour creative direction and stage concept by Rocío Gastaldi for Sebastian Yatra's Entre Tanta Gente world tour (2025).",
+      "genre": "Live show",
+      "schemaName": "Sebastian Yatra — Entre Tanta Gente — tour"
+    },
+    "gridClass": "g editorial-grid",
+    "items": [
+      {
+        "type": "image",
+        "src": "assets/img/webp/etg-stage-wide.webp",
+        "alt": "Entre Tanta Gente stage: scaffold structure, screens and band",
+        "ar": "ar-3-2",
+        "gc": "gc-1-12",
+        "mobile": "m-full",
+        "stagger": null,
+        "sizes": "(max-width: 680px) 92vw, 94vw",
+        "fetchpriority": "high"
+      },
+      {
+        "type": "videoLoop",
+        "src": "assets/video/etg-v3.mp4",
+        "poster": "assets/img/posters/etg-v3.webp",
+        "ariaLabel": "Sebastian Yatra — Entre Tanta Gente crowd and stage loop",
+        "ar": "ar-3-2",
+        "gc": "gc-1-7",
+        "mobile": "m-left-wide",
+        "stagger": null
+      },
+      {
+        "type": "image",
+        "src": "assets/img/webp/etg-crowd.webp",
+        "alt": "Sebastian Yatra on the B-stage surrounded by the crowd",
+        "ar": "ar-1170-1462",
+        "gc": "gc-8-5",
+        "mobile": "m-right",
+        "stagger": "mt-40",
+        "sizes": "(max-width: 680px) 70vw, 39vw",
+        "loading": "lazy"
+      },
+      {
+        "type": "videoLoop",
+        "src": "assets/video/etg-v2.mp4",
+        "poster": "assets/img/posters/etg-v2.webp",
+        "ariaLabel": "Sebastian Yatra — Entre Tanta Gente performance loop",
+        "ar": "ar-3-2",
+        "gc": "gc-1-6",
+        "mobile": "m-left-wide",
+        "stagger": null
+      },
+      {
+        "type": "image",
+        "src": "assets/img/webp/vina-crew-vest.webp",
+        "alt": "Reflective Yatra Crew vest, #ETG",
+        "ar": "ar-3-4",
+        "gc": "gc-7-3",
+        "mobile": "m-pair-l",
+        "stagger": "mt-40",
+        "sizes": "(max-width: 680px) 46vw, 23vw",
+        "loading": "lazy"
+      },
+      {
+        "type": "image",
+        "src": "assets/img/webp/vina-monitor.webp",
+        "alt": "Night-vision screen content on a monitor",
+        "ar": "ar-3-4",
+        "gc": "gc-10-3",
+        "mobile": "m-pair-r",
+        "stagger": null,
+        "sizes": "(max-width: 680px) 46vw, 23vw",
+        "loading": "lazy"
+      },
+      {
+        "type": "image",
+        "src": "assets/img/webp/etg-console.webp",
+        "alt": "Show control console, backstage",
+        "ar": "ar-3-2",
+        "gc": "gc-1-7",
+        "mobile": "m-right-wide",
+        "stagger": null,
+        "sizes": "(max-width: 680px) 85vw, 55vw",
+        "loading": "lazy"
+      },
+      {
+        "type": "videoLoop",
+        "src": "assets/video/etg-v4.mp4",
+        "poster": "assets/img/posters/etg-v4.webp",
+        "ariaLabel": "Sebastian Yatra — Entre Tanta Gente lighting and crowd loop",
+        "ar": "ar-3-2",
+        "gc": "gc-8-5",
+        "mobile": "m-left",
+        "stagger": "mt-40"
+      },
+      {
+        "type": "image",
+        "src": "assets/img/webp/etg-shoes.webp",
+        "alt": "Getting ready backstage",
+        "ar": "ar-3-2",
+        "gc": "gc-1-6",
+        "mobile": "m-right",
+        "stagger": null,
+        "sizes": "(max-width: 680px) 70vw, 47vw",
+        "loading": "lazy"
+      },
+      {
+        "type": "image",
+        "src": "assets/img/webp/etg-closeup.webp",
+        "alt": "Sebastian Yatra singing on the scaffold stage",
+        "ar": "ar-1066-711",
+        "gc": "gc-7-6",
+        "mobile": "m-left-wide",
+        "stagger": "mt-40",
+        "sizes": "(max-width: 680px) 85vw, 47vw",
+        "loading": "lazy"
+      },
+      {
+        "type": "videoLoop",
+        "src": "assets/video/etg-v5.mp4",
+        "poster": "assets/img/posters/etg-v5.webp",
+        "ariaLabel": "Sebastian Yatra — Entre Tanta Gente concert atmosphere loop",
+        "ar": "ar-3-2",
+        "gc": "gc-1-7",
+        "mobile": "m-right-wide",
+        "stagger": null
+      },
+      {
+        "type": "videoLoop",
+        "src": "assets/video/etg-v1.mp4",
+        "poster": "assets/img/posters/etg-v1.webp",
+        "ariaLabel": "Sebastian Yatra — Entre Tanta Gente live stage loop",
+        "ar": "ar-3-2",
+        "gc": "gc-8-5",
+        "mobile": "m-left",
+        "stagger": "mt-40"
+      }
+    ]
+  },
+  {
+    "slug": "whats-next",
+    "parentSlug": "taichu",
+    "parentName": "Taichu",
+    "role": "creative direction",
+    "year": "2026",
+    "title": "what's next?",
+    "compactHead": true,
+    "pagerSize": "md",
+    "backLabel": "Back to Taichu",
+    "nextLink": {
+      "href": "saramalacara.html",
+      "label": "Saramalacara",
+      "projectSlug": "saramalacara"
+    },
+    "seo": {
+      "title": "Taichu — what's next? (Creative Direction) | Rocío Gastaldi",
+      "description": "Visual universe, photography, motion loops, and creative direction by Rocío Gastaldi for Taichu's \"what's next?\" era (2026).",
+      "genre": "Creative direction",
+      "schemaName": "Taichu — what's next?"
+    },
+    "gridClass": "g editorial-grid editorial-grid--spacious",
+    "items": [
+      {
+        "type": "image",
+        "src": "assets/img/webp/wn-sunglasses.webp",
+        "alt": "Sunglasses and fur",
+        "ar": "ar-1-1",
+        "gc": "gc-1-5",
+        "mobile": "m-left",
+        "stagger": null,
+        "sizes": "(max-width: 680px) 70vw, 39vw",
+        "fetchpriority": "high"
+      },
+      {
+        "type": "videoLoop",
+        "src": "assets/video/wn-kimk.mp4",
+        "poster": "assets/img/posters/wn-kimk.webp",
+        "ariaLabel": "Taichu — what's next? balcony motion loop",
+        "ar": "ar-3-5",
+        "gc": "gc-6-3",
+        "mobile": "m-pair-l",
+        "stagger": "mt-60"
+      },
+      {
+        "type": "image",
+        "src": "assets/img/webp/wn-kimk-smoke.webp",
+        "alt": "Smoke on the balcony",
+        "ar": "ar-1-1",
+        "gc": "gc-9-4",
+        "mobile": "m-pair-r",
+        "stagger": "mt-36",
+        "sizes": "(max-width: 680px) 46vw, 31vw",
+        "loading": "lazy"
+      },
+      {
+        "type": "image",
+        "src": "assets/img/webp/wn-street.webp",
+        "alt": "Fur coat on the street",
+        "ar": "ar-3-2",
+        "gc": "gc-1-5",
+        "mobile": "m-right-wide",
+        "stagger": "mt-36",
+        "sizes": "(max-width: 680px) 85vw, 39vw",
+        "loading": "lazy"
+      },
+      {
+        "type": "videoLoop",
+        "src": "assets/video/wn-pala.mp4",
+        "poster": "assets/img/posters/wn-pala.webp",
+        "ariaLabel": "Taichu — what's next? wide performance loop",
+        "ar": "ar-16-9",
+        "gc": "gc-6-7",
+        "mobile": "m-full",
+        "stagger": null
+      },
+      {
+        "type": "image",
+        "src": "assets/img/webp/wn-next-club.webp",
+        "alt": "next club — What's Next? key image",
+        "ar": "ar-16-9",
+        "gc": "gc-1-6",
+        "mobile": "m-left-wide",
+        "stagger": null,
+        "sizes": "(max-width: 680px) 85vw, 47vw",
+        "loading": "lazy"
+      },
+      {
+        "type": "videoLoop",
+        "src": "assets/video/wn-reel.mp4",
+        "poster": "assets/img/posters/wn-reel.webp",
+        "ariaLabel": "Taichu — what's next? editorial reel loop",
+        "ar": "ar-3-5",
+        "gc": "gc-7-3",
+        "mobile": "m-pair-l",
+        "stagger": "mt-36"
+      },
+      {
+        "type": "videoLoop",
+        "src": "assets/video/wn-pole.mp4",
+        "poster": "assets/img/posters/wn-pole.webp",
+        "ariaLabel": "Taichu — what's next? pole choreography loop",
+        "ar": "ar-9-16",
+        "gc": "gc-10-3",
+        "mobile": "m-pair-r",
+        "stagger": "mt-60"
+      },
+      {
+        "type": "image",
+        "src": "assets/img/webp/wn-wall.webp",
+        "alt": "Fur coat against granite wall",
+        "ar": "ar-3-2",
+        "gc": "gc-1-7",
+        "mobile": "m-right-wide",
+        "stagger": null,
+        "sizes": "(max-width: 680px) 85vw, 55vw",
+        "loading": "lazy"
+      },
+      {
+        "type": "image",
+        "src": "assets/img/webp/wn-profile.webp",
+        "alt": "Taichu, What's Next? portrait",
+        "ar": "ar-1-1",
+        "gc": "gc-8-5",
+        "mobile": "m-pair-l",
+        "stagger": "mt-36",
+        "sizes": "(max-width: 680px) 46vw, 39vw",
+        "loading": "lazy"
+      },
+      {
+        "type": "image",
+        "src": "assets/img/webp/wn-polaroid.webp",
+        "alt": "Polaroid, next club",
+        "ar": "ar-1-1",
+        "gc": "gc-1-5",
+        "mobile": "m-pair-r",
+        "stagger": "mt-36",
+        "sizes": "(max-width: 680px) 46vw, 39vw",
+        "loading": "lazy"
+      },
+      {
+        "type": "image",
+        "src": "assets/img/webp/wn-fur-dark.webp",
+        "alt": "Fur coat in the dark",
+        "ar": "ar-1291-1080",
+        "gc": "gc-6-7",
+        "mobile": "m-left-wide",
+        "stagger": null,
+        "sizes": "(max-width: 680px) 85vw, 55vw",
+        "loading": "lazy"
+      },
+      {
+        "type": "image",
+        "src": "assets/img/webp/wn-sofa.webp",
+        "alt": "Video still on the sofa",
+        "ar": "ar-2076-1602",
+        "gc": "gc-1-6",
+        "mobile": "m-right",
+        "stagger": null,
+        "sizes": "(max-width: 680px) 70vw, 47vw",
+        "loading": "lazy"
+      },
+      {
+        "type": "image",
+        "src": "assets/img/webp/wn-banner.webp",
+        "alt": "Video still, next club",
+        "ar": "ar-2000-1576",
+        "gc": "gc-7-6",
+        "mobile": "m-left-wide",
+        "stagger": "mt-36",
+        "sizes": "(max-width: 680px) 85vw, 47vw",
+        "loading": "lazy"
+      }
+    ]
+  }
+]

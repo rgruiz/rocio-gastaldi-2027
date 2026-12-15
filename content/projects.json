@@ -1,0 +1,1004 @@
+{
+  "music": [
+    {
+      "slug": "lali",
+      "name": "Lali",
+      "title": "Disciplina",
+      "role": "music video",
+      "year": "2022",
+      "titleEm": 1.8,
+      "hoverImage": {
+        "src": "assets/img/webp/lali-disciplina-cover-600w.webp"
+      },
+      "workPreview": {
+        "src": "assets/img/webp/lali-disciplina-cover.webp"
+      },
+      "seo": {
+        "title": "Lali — Disciplina (Music Video) | Rocío Gastaldi",
+        "description": "Music video direction by Buenos Aires audiovisual director Rocío Gastaldi for \"Disciplina\" by Lali (2022) — featured film and visual portfolio.",
+        "genre": "Music video",
+        "schemaName": "Lali — Disciplina"
+      },
+      "layout": "video",
+      "video": {
+        "src": "https://player.vimeo.com/video/667538622?title=0&byline=0&portrait=0&dnt=1",
+        "title": "Lali — Disciplina (music video)"
+      }
+    },
+    {
+      "slug": "maria",
+      "name": "María Becerra",
+      "title": "Susana Giménez — live",
+      "role": "live performance",
+      "year": "2024",
+      "titleEm": 6.4,
+      "hoverImage": {
+        "src": "assets/img/webp/maria-becerra.webp"
+      },
+      "workPreview": {
+        "src": "assets/img/webp/maria-becerra.webp"
+      },
+      "seo": {
+        "title": "María Becerra — Susana Giménez Live | Rocío Gastaldi",
+        "description": "Live performance creative and stage direction by Rocío Gastaldi for María Becerra on Susana Giménez (2024) — film and live show portfolio.",
+        "genre": "Live performance",
+        "schemaName": "María Becerra — Susana Giménez — live"
+      },
+      "layout": "video",
+      "video": {
+        "src": "https://player.vimeo.com/video/1012799361?title=0&byline=0&portrait=0&dnt=1",
+        "title": "María Becerra — Susana Giménez (live performance)"
+      }
+    },
+    {
+      "slug": "dillom",
+      "name": "Dillom",
+      "title": "La Nueva Violencia",
+      "role": "creative direction",
+      "year": "2026",
+      "titleEm": 2.85,
+      "hoverImage": {
+        "src": "assets/img/webp/dillom-600w.webp",
+        "pos": "pos-55-30"
+      },
+      "workPreview": {
+        "src": "assets/img/webp/dl-cigarettes.webp"
+      },
+      "seo": {
+        "title": "Dillom — La Nueva Violencia | Rocío Gastaldi",
+        "description": "Creative direction by Rocío Gastaldi for Dillom's \"La Nueva Violencia\" visual campaign, album artwork, music film, and tour imagery (2026).",
+        "genre": "Creative direction",
+        "schemaName": "Dillom — La Nueva Violencia"
+      },
+      "layout": "grid",
+      "gridClass": "editorial-grid editorial-grid--spacious",
+      "items": [
+        {
+          "type": "image",
+          "src": "assets/img/webp/dl-cover.webp",
+          "alt": "La Nueva Violencia — album cover",
+          "ar": "ar-1-1",
+          "gc": "gc-1-4",
+          "mobile": "m-left",
+          "stagger": null,
+          "sizes": "(max-width: 680px) 70vw, 31vw",
+          "fetchpriority": "high"
+        },
+        {
+          "type": "embed",
+          "src": "https://player.vimeo.com/video/1219582147?title=0&byline=0&portrait=0&dnt=1",
+          "title": "Dillom — La Nueva Violencia (film)",
+          "ar": "ar-16-9",
+          "gc": "gc-5-8",
+          "mobile": "m-full",
+          "stagger": "mt-36"
+        },
+        {
+          "type": "image",
+          "src": "assets/img/webp/dl-cigarettes.webp",
+          "alt": "Dillom with cigarettes",
+          "ar": "ar-3-2",
+          "gc": "gc-1-6",
+          "mobile": "m-right-wide",
+          "stagger": null,
+          "sizes": "(max-width: 680px) 85vw, 47vw",
+          "loading": "lazy"
+        },
+        {
+          "type": "image",
+          "src": "assets/img/webp/dl-suit.webp",
+          "alt": "Dillom in suit",
+          "ar": "ar-2-3",
+          "gc": "gc-7-3",
+          "mobile": "m-pair-l",
+          "stagger": "mt-36",
+          "sizes": "(max-width: 680px) 46vw, 23vw",
+          "loading": "lazy"
+        },
+        {
+          "type": "videoLoop",
+          "src": "assets/video/dl-reel.mp4",
+          "poster": "assets/img/posters/dl-reel.webp",
+          "ariaLabel": "Dillom — La Nueva Violencia vertical motion loop",
+          "ar": "ar-3-5",
+          "gc": "gc-10-3",
+          "mobile": "m-pair-r",
+          "stagger": null
+        },
+        {
+          "type": "image",
+          "src": "assets/img/webp/dl-poster-black.webp",
+          "alt": "Las Noches Violentas — Deseo",
+          "ar": "ar-1845-1330",
+          "gc": "gc-1-4",
+          "mobile": "m-left",
+          "stagger": null,
+          "sizes": "(max-width: 680px) 70vw, 31vw",
+          "loading": "lazy"
+        },
+        {
+          "type": "image",
+          "src": "assets/img/webp/dl-poster-pink.webp",
+          "alt": "Las Noches Violentas — Niceto",
+          "ar": "ar-1845-1330",
+          "gc": "gc-5-4",
+          "mobile": "m-right",
+          "stagger": "mt-36",
+          "sizes": "(max-width: 680px) 70vw, 31vw",
+          "loading": "lazy"
+        },
+        {
+          "type": "image",
+          "src": "assets/img/webp/dl-poster-white.webp",
+          "alt": "Las Noches Violentas — El Teatrito",
+          "ar": "ar-1845-1330",
+          "gc": "gc-9-4",
+          "mobile": "m-left-wide",
+          "stagger": "mt-60",
+          "sizes": "(max-width: 680px) 85vw, 31vw",
+          "loading": "lazy"
+        },
+        {
+          "type": "image",
+          "src": "assets/img/webp/dl-vinyl.webp",
+          "alt": "Dillom with the vinyl",
+          "ar": "ar-1028-1882",
+          "gc": "gc-1-3",
+          "mobile": "m-center",
+          "stagger": null,
+          "sizes": "(max-width: 680px) 62vw, 23vw",
+          "loading": "lazy"
+        },
+        {
+          "type": "videoLoop",
+          "src": "assets/video/dl-bts.mp4",
+          "poster": "assets/img/posters/dl-bts.webp",
+          "ariaLabel": "Dillom — La Nueva Violencia behind-the-scenes video loop",
+          "ar": "ar-16-9",
+          "gc": "gc-4-9",
+          "mobile": "m-full",
+          "stagger": "mt-36"
+        }
+      ]
+    },
+    {
+      "slug": "sebastian-yatra",
+      "name": "Sebastian Yatra",
+      "role": "creative direction",
+      "year": "2025",
+      "titleClass": "t-yatra",
+      "titleEm": 7,
+      "pagerSize": "lg",
+      "hoverImage": {
+        "src": "assets/img/webp/yatra-milagro-amen-600w.webp"
+      },
+      "workPreview": {
+        "src": "assets/img/webp/yatra-milagro-amen.webp"
+      },
+      "seo": {
+        "title": "Sebastian Yatra — Creative Direction | Rocío Gastaldi",
+        "description": "Creative, music video, and live show direction by Rocío Gastaldi for Sebastian Yatra, including La Pelirroja, Milagro, Viña del Mar, and Entre Tanta Gente (2025).",
+        "genre": "Creative direction",
+        "schemaName": "Sebastian Yatra — Creative direction"
+      },
+      "layout": "sections",
+      "roleOnly": "creative direction",
+      "sections": [
+        {
+          "meta": "#01 music video — 2025",
+          "title": "La Pelirroja",
+          "sectionClass": "project-section",
+          "type": "video",
+          "video": {
+            "src": "https://player.vimeo.com/video/1068952865?title=0&byline=0&portrait=0&dnt=1",
+            "title": "Sebastian Yatra — La Pelirroja (music video)",
+            "stageClass": "video-stage--yatra"
+          }
+        },
+        {
+          "meta": "#02 live show — 2025",
+          "title": "Viña del Mar",
+          "moreLink": {
+            "href": "vina-del-mar.html",
+            "label": "View full project →"
+          },
+          "sectionClass": "project-section",
+          "type": "grid",
+          "gridClass": "g editorial-grid",
+          "items": [
+            {
+              "type": "image",
+              "src": "assets/img/webp/vina-main-hq.webp",
+              "alt": "Sebastian Yatra live with orchestra at Viña del Mar",
+              "ar": "ar-3-2",
+              "gc": "gc-1-8",
+              "mobile": "m-left-wide",
+              "stagger": null,
+              "sizes": "(max-width: 680px) 85vw, 63vw",
+              "loading": "lazy"
+            },
+            {
+              "type": "videoLoop",
+              "src": "assets/video/vina-show-vertical.mp4",
+              "poster": "assets/img/posters/vina-show-vertical.webp",
+              "ariaLabel": "Sebastian Yatra — Viña del Mar vertical live show loop",
+              "ar": "ar-9-16",
+              "gc": "gc-9-4",
+              "mobile": "m-right",
+              "stagger": null
+            }
+          ]
+        },
+        {
+          "meta": "#03 music video — 2025",
+          "title": "Milagro — Full album",
+          "sectionClass": "project-section",
+          "type": "video",
+          "video": {
+            "src": "https://player.vimeo.com/video/1159664906?title=0&byline=0&portrait=0&dnt=1",
+            "title": "Sebastian Yatra — Milagro (full album film)",
+            "stageClass": "video-stage--yatra"
+          }
+        },
+        {
+          "meta": "#04 live show — 2025",
+          "title": "Entre Tanta Gente — tour",
+          "moreLink": {
+            "href": "entre-tanta-gente.html",
+            "label": "View full project →"
+          },
+          "type": "grid",
+          "gridClass": "g editorial-grid",
+          "items": [
+            {
+              "type": "image",
+              "src": "assets/img/webp/etg-stage-wide.webp",
+              "alt": "Entre Tanta Gente stage",
+              "ar": "ar-21-9",
+              "gc": "gc-1-12",
+              "mobile": "m-full",
+              "stagger": null,
+              "sizes": "(max-width: 680px) 92vw, 94vw",
+              "wideBanner": true,
+              "loading": "lazy"
+            },
+            {
+              "type": "image",
+              "src": "assets/img/webp/etg-crowd.webp",
+              "alt": "B-stage in the crowd",
+              "ar": "ar-4-5",
+              "gc": "gc-1-4",
+              "mobile": "m-pair-l",
+              "stagger": null,
+              "sizes": "(max-width: 680px) 46vw, 31vw",
+              "loading": "lazy"
+            },
+            {
+              "type": "videoLoop",
+              "src": "assets/video/etg-v3.mp4",
+              "poster": "assets/img/posters/etg-v3.webp",
+              "ariaLabel": "Sebastian Yatra — Entre Tanta Gente crowd and stage loop",
+              "ar": "ar-4-5",
+              "gc": "gc-5-4",
+              "mobile": "m-pair-r",
+              "stagger": null
+            },
+            {
+              "type": "image",
+              "src": "assets/img/webp/etg-closeup.webp",
+              "alt": "Sebastian Yatra live",
+              "ar": "ar-4-5",
+              "gc": "gc-9-4",
+              "mobile": "m-center",
+              "stagger": null,
+              "sizes": "(max-width: 680px) 62vw, 31vw",
+              "loading": "lazy"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "taichu",
+      "name": "Taichu",
+      "role": "creative direction",
+      "year": "2026",
+      "titleEm": 3,
+      "pagerSize": "lg",
+      "hoverImage": {
+        "src": "assets/img/webp/taichu-600w.webp"
+      },
+      "workPreview": {
+        "src": "assets/img/webp/taichu.webp"
+      },
+      "seo": {
+        "title": "Taichu — Creative Direction & Music Videos | Rocío Gastaldi",
+        "description": "Creative direction and music video direction by Rocío Gastaldi for Taichu, featuring \"what's next?\" (2026) and \"Baby katana\" (2023).",
+        "genre": "Creative direction",
+        "schemaName": "Taichu — Creative direction"
+      },
+      "layout": "sections",
+      "roleOnly": "creative direction",
+      "sections": [
+        {
+          "meta": "#01 creative direction — 2026",
+          "title": "what's next?",
+          "moreLink": {
+            "href": "whats-next.html",
+            "label": "View full project →"
+          },
+          "sectionClass": "project-section",
+          "type": "grid",
+          "gridClass": "g editorial-grid",
+          "items": [
+            {
+              "type": "image",
+              "src": "assets/img/webp/wn-next-club.webp",
+              "alt": "next club — What's Next? key image",
+              "ar": "ar-16-9",
+              "gc": "gc-1-8",
+              "mobile": "m-left-wide",
+              "stagger": null,
+              "sizes": "(max-width: 680px) 85vw, 63vw",
+              "fetchpriority": "high"
+            },
+            {
+              "type": "image",
+              "src": "assets/img/webp/wn-profile.webp",
+              "alt": "Taichu, What's Next? portrait",
+              "ar": "ar-1-1",
+              "gc": "gc-9-4",
+              "mobile": "m-right",
+              "stagger": null,
+              "sizes": "(max-width: 680px) 70vw, 31vw"
+            }
+          ]
+        },
+        {
+          "meta": "#02 music video — 2023",
+          "title": "Baby katana",
+          "type": "video",
+          "video": {
+            "src": "https://player.vimeo.com/video/926441699?title=0&byline=0&portrait=0&dnt=1",
+            "title": "Taichu — Baby katana (music video)",
+            "stageClass": "video-stage--taichu"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "saramalacara",
+      "name": "Saramalacara",
+      "title": "Estadio Obras",
+      "role": "live show",
+      "year": "2026",
+      "titleEm": 6,
+      "hoverImage": null,
+      "workPreview": null,
+      "seo": {
+        "title": "Saramalacara — Estadio Obras (Live Show) | Rocío Gastaldi",
+        "description": "Live show creative and stage direction by Buenos Aires director Rocío Gastaldi for Saramalacara at Estadio Obras (2026).",
+        "genre": "Live show",
+        "schemaName": "Saramalacara — Estadio Obras"
+      },
+      "layout": "placeholder",
+      "placeholderText": "Estadio Obras — content coming soon"
+    },
+    {
+      "slug": "nathy",
+      "name": "Nathy Peluso",
+      "title": "Ella tiene",
+      "role": "music video",
+      "year": "2023",
+      "titleEm": 6,
+      "hoverImage": null,
+      "workPreview": null,
+      "seo": {
+        "title": "Nathy Peluso — Ella Tiene (Music Video) | Rocío Gastaldi",
+        "description": "Music video direction by Buenos Aires audiovisual director Rocío Gastaldi for \"Ella tiene\" by Nathy Peluso (2023) — film portfolio.",
+        "genre": "Music video",
+        "schemaName": "Nathy Peluso — Ella tiene"
+      },
+      "layout": "video",
+      "video": {
+        "src": "https://player.vimeo.com/video/864923650?title=0&byline=0&portrait=0&dnt=1",
+        "title": "Nathy Peluso — Ella tiene (music video)",
+        "stageClass": "video-stage--nathy"
+      }
+    },
+    {
+      "slug": "ca7riel",
+      "name": "Ca7riel & Paco Amoroso",
+      "title": "Jala Jala",
+      "role": "music video",
+      "year": "2019",
+      "titleEm": 10.9,
+      "desktopFs": "80px",
+      "hoverImage": null,
+      "workPreview": null,
+      "seo": {
+        "title": "Ca7riel & Paco Amoroso — Jala Jala | Rocío Gastaldi",
+        "description": "Music video direction by Buenos Aires audiovisual director Rocío Gastaldi for \"Jala Jala\" by Ca7riel & Paco Amoroso (2019).",
+        "genre": "Music video",
+        "schemaName": "Ca7riel & Paco Amoroso — Jala Jala"
+      },
+      "layout": "video",
+      "video": {
+        "src": "https://player.vimeo.com/video/543728741?title=0&byline=0&portrait=0&dnt=1",
+        "title": "Ca7riel & Paco Amoroso — Jala Jala (music video)",
+        "stageClass": "video-stage-vertical"
+      }
+    },
+    {
+      "slug": "emilia",
+      "name": "Emilia",
+      "title": "Guerrero",
+      "role": "music video",
+      "year": "2023",
+      "titleEm": 2.85,
+      "hoverImage": {
+        "src": "assets/img/webp/emilia-guerrero-600w.webp"
+      },
+      "workPreview": {
+        "src": "assets/img/webp/emilia-guerrero.webp"
+      },
+      "seo": {
+        "title": "Emilia — Guerrero (Music Video) | Rocío Gastaldi",
+        "description": "Music video direction by Buenos Aires audiovisual and creative director Rocío Gastaldi for \"Guerrero\" by Emilia (2023).",
+        "genre": "Music video",
+        "schemaName": "Emilia — Guerrero"
+      },
+      "layout": "video",
+      "video": {
+        "src": "https://player.vimeo.com/video/846287617?title=0&byline=0&portrait=0&dnt=1",
+        "title": "Emilia — Guerrero (music video)",
+        "stageClass": "video-stage--4-3"
+      }
+    },
+    {
+      "slug": "angela",
+      "name": "Ángela Torres",
+      "title": "Torpe",
+      "role": "music video",
+      "year": "2026",
+      "titleEm": 6.4,
+      "hoverImage": {
+        "src": "assets/img/webp/angela-torpe-600w.webp"
+      },
+      "workPreview": {
+        "src": "assets/img/webp/angela-torpe.webp"
+      },
+      "seo": {
+        "title": "Ángela Torres — Torpe (Music Video) | Rocío Gastaldi",
+        "description": "Music video direction by Buenos Aires audiovisual and creative director Rocío Gastaldi for \"Torpe\" by Ángela Torres (2026).",
+        "genre": "Music video",
+        "schemaName": "Ángela Torres — Torpe"
+      },
+      "layout": "video",
+      "video": {
+        "src": "https://player.vimeo.com/video/1219441665?h=0f1a26e3b5&title=0&byline=0&portrait=0&dnt=1",
+        "title": "Ángela Torres — Torpe (music video)"
+      }
+    },
+    {
+      "slug": "chita",
+      "name": "Chita",
+      "title": "Hay que estar en mi lugar",
+      "role": "creative direction + music video",
+      "year": "2025",
+      "titleEm": 2.4,
+      "hoverImage": {
+        "src": "assets/img/webp/chita-hq-600w.webp"
+      },
+      "workPreview": {
+        "src": "assets/img/webp/ch-portada.webp"
+      },
+      "seo": {
+        "title": "Chita — Hay Que Estar en Mi Lugar | Rocío Gastaldi",
+        "description": "Creative direction, film, and visual campaign by Rocío Gastaldi for \"Hay que estar en mi lugar\" by Chita (2025).",
+        "genre": "Creative direction + music video",
+        "schemaName": "Chita — Hay que estar en mi lugar"
+      },
+      "layout": "grid",
+      "gridClass": "editorial-grid editorial-grid--spacious",
+      "items": [
+        {
+          "type": "image",
+          "src": "assets/img/webp/ch-2838.webp",
+          "alt": "Set through the blinds",
+          "ar": "ar-3-2",
+          "gc": "gc-1-7",
+          "mobile": "m-left-wide",
+          "stagger": null,
+          "sizes": "(max-width: 680px) 85vw, 55vw",
+          "fetchpriority": "high"
+        },
+        {
+          "type": "image",
+          "src": "assets/img/webp/ch-portada.webp",
+          "alt": "Single cover — tear",
+          "ar": "ar-1-1",
+          "gc": "gc-8-5",
+          "mobile": "m-right",
+          "stagger": "mt-36",
+          "sizes": "(max-width: 680px) 70vw, 39vw"
+        },
+        {
+          "type": "embed",
+          "src": "https://player.vimeo.com/video/1138901748?h=8b759849ed&title=0&byline=0&portrait=0&dnt=1",
+          "title": "Chita — Hay que estar en mi lugar (music video)",
+          "ar": "ar-4-3",
+          "gc": "gc-1-8",
+          "mobile": "m-full",
+          "stagger": null
+        },
+        {
+          "type": "videoLoop",
+          "src": "assets/video/ch-canvas.mp4",
+          "poster": "assets/img/posters/ch-canvas.webp",
+          "ariaLabel": "Chita — Hay que estar en mi lugar visual motion loop",
+          "ar": "ar-3-5",
+          "gc": "gc-9-4",
+          "mobile": "m-center",
+          "stagger": "mt-36"
+        },
+        {
+          "type": "image",
+          "src": "assets/img/webp/ch-2061.webp",
+          "alt": "Latex and cigarette",
+          "ar": "ar-3-2",
+          "gc": "gc-1-6",
+          "mobile": "m-left-wide",
+          "stagger": null,
+          "sizes": "(max-width: 680px) 85vw, 47vw",
+          "loading": "lazy"
+        },
+        {
+          "type": "image",
+          "src": "assets/img/webp/ch-2359.webp",
+          "alt": "Corset portrait",
+          "ar": "ar-2-3",
+          "gc": "gc-7-3",
+          "mobile": "m-pair-l",
+          "stagger": "mt-36",
+          "sizes": "(max-width: 680px) 46vw, 23vw",
+          "loading": "lazy"
+        },
+        {
+          "type": "image",
+          "src": "assets/img/webp/ch-2106.webp",
+          "alt": "Fur and corset",
+          "ar": "ar-2-3",
+          "gc": "gc-10-3",
+          "mobile": "m-pair-r",
+          "stagger": null,
+          "sizes": "(max-width: 680px) 46vw, 23vw",
+          "loading": "lazy"
+        },
+        {
+          "type": "image",
+          "src": "assets/img/webp/ch-back-67.webp",
+          "alt": "Backstage — monitor",
+          "ar": "ar-3-2",
+          "gc": "gc-1-6",
+          "mobile": "m-right-wide",
+          "stagger": null,
+          "sizes": "(max-width: 680px) 85vw, 47vw",
+          "loading": "lazy"
+        },
+        {
+          "type": "image",
+          "src": "assets/img/webp/ch-2237.webp",
+          "alt": "Glam team",
+          "ar": "ar-2-3",
+          "gc": "gc-7-3",
+          "mobile": "m-pair-l",
+          "stagger": "mt-36",
+          "sizes": "(max-width: 680px) 46vw, 23vw",
+          "loading": "lazy"
+        },
+        {
+          "type": "image",
+          "src": "assets/img/webp/ch-2647.webp",
+          "alt": "Wet hair close-up",
+          "ar": "ar-3-4",
+          "gc": "gc-10-3",
+          "mobile": "m-pair-r",
+          "stagger": "mt-60",
+          "sizes": "(max-width: 680px) 46vw, 23vw",
+          "loading": "lazy"
+        },
+        {
+          "type": "image",
+          "src": "assets/img/webp/ch-back-123.webp",
+          "alt": "Backstage — fitting",
+          "ar": "ar-3-2",
+          "gc": "gc-1-6",
+          "mobile": "m-left",
+          "stagger": null,
+          "sizes": "(max-width: 680px) 70vw, 47vw",
+          "loading": "lazy"
+        },
+        {
+          "type": "image",
+          "src": "assets/img/webp/ch-2086.webp",
+          "alt": "Chair, open door",
+          "ar": "ar-3-2",
+          "gc": "gc-7-6",
+          "mobile": "m-right-wide",
+          "stagger": "mt-36",
+          "sizes": "(max-width: 680px) 85vw, 47vw",
+          "loading": "lazy"
+        },
+        {
+          "type": "image",
+          "src": "assets/img/webp/ch-video-still.webp",
+          "alt": "Music video still",
+          "ar": "ar-4-3",
+          "gc": "gc-1-5",
+          "mobile": "m-left",
+          "stagger": null,
+          "sizes": "(max-width: 680px) 70vw, 39vw",
+          "loading": "lazy"
+        },
+        {
+          "type": "image",
+          "src": "assets/img/webp/ch-back-285.webp",
+          "alt": "On the floor",
+          "ar": "ar-3-2",
+          "gc": "gc-6-7",
+          "mobile": "m-right-wide",
+          "stagger": "mt-36",
+          "sizes": "(max-width: 680px) 85vw, 55vw",
+          "loading": "lazy"
+        },
+        {
+          "type": "signature",
+          "src": "assets/img/webp/ch-signature.webp",
+          "width": 631,
+          "height": 488,
+          "alt": "Chita signature",
+          "gc": "gc-1-12",
+          "mobile": "m-full",
+          "stagger": "mt-56"
+        }
+      ]
+    },
+    {
+      "slug": "dante",
+      "name": "Dante Spinetta",
+      "title": "Aves",
+      "role": "music video",
+      "year": "2020",
+      "titleEm": 6.6,
+      "hoverImage": {
+        "src": "assets/img/webp/dante-aves-600w.webp"
+      },
+      "workPreview": {
+        "src": "assets/img/webp/dante-aves.webp"
+      },
+      "seo": {
+        "title": "Dante Spinetta — Aves (Music Video) | Rocío Gastaldi",
+        "description": "Music video direction by Buenos Aires audiovisual and creative director Rocío Gastaldi for \"Aves\" by Dante Spinetta (2020).",
+        "genre": "Music video",
+        "schemaName": "Dante Spinetta — Aves"
+      },
+      "layout": "video",
+      "video": {
+        "src": "https://player.vimeo.com/video/543737657?title=0&byline=0&portrait=0&dnt=1",
+        "title": "Dante Spinetta — Aves (music video)",
+        "stageClass": "video-stage--4-3"
+      }
+    },
+    {
+      "slug": "emma",
+      "name": "Emma Horvilleur",
+      "title": "Yo soy la disco",
+      "role": "music video",
+      "year": "2023",
+      "titleEm": 7.5,
+      "hoverImage": {
+        "src": "assets/img/webp/emma-yo-soy-la-disco-600w.webp"
+      },
+      "workPreview": {
+        "src": "assets/img/webp/emma-yo-soy-la-disco.webp"
+      },
+      "seo": {
+        "title": "Emma Horvilleur — Yo Soy la Disco | Rocío Gastaldi",
+        "description": "Music video direction by Buenos Aires audiovisual director Rocío Gastaldi for \"Yo soy la disco\" by Emma Horvilleur (2023).",
+        "genre": "Music video",
+        "schemaName": "Emma Horvilleur — Yo soy la disco"
+      },
+      "layout": "video",
+      "video": {
+        "src": "https://player.vimeo.com/video/797791928?title=0&byline=0&portrait=0&dnt=1",
+        "title": "Emma Horvilleur — Yo soy la disco (music video)"
+      }
+    },
+    {
+      "slug": "tiago",
+      "name": "Tiago PZK",
+      "title": "Piel",
+      "role": "music video",
+      "year": "2024",
+      "titleEm": 4.8,
+      "hoverImage": {
+        "src": "assets/img/webp/tiago-piel-600w.webp"
+      },
+      "workPreview": {
+        "src": "assets/img/webp/tiago-piel.webp"
+      },
+      "seo": {
+        "title": "Tiago PZK — Piel (Music Video) | Rocío Gastaldi",
+        "description": "Music video direction by Buenos Aires audiovisual and creative director Rocío Gastaldi for \"Piel\" by Tiago PZK (2024).",
+        "genre": "Music video",
+        "schemaName": "Tiago PZK — Piel"
+      },
+      "layout": "video",
+      "video": {
+        "src": "https://player.vimeo.com/video/909096170?title=0&byline=0&portrait=0&dnt=1",
+        "title": "Tiago PZK — Piel (music video)"
+      }
+    },
+    {
+      "slug": "1915",
+      "name": "1915",
+      "role": "creative direction",
+      "year": "2022",
+      "titleEm": 2.3,
+      "pagerSize": "lg",
+      "hoverImage": null,
+      "workPreview": null,
+      "seo": {
+        "title": "1915 — Fuera de Lugar (Creative Direction) | Rocío Gastaldi",
+        "description": "Creative direction and full-album film direction by Rocío Gastaldi for \"Fuera de lugar\" by Argentine band 1915 (2022).",
+        "genre": "Creative direction",
+        "schemaName": "1915 — Fuera de lugar"
+      },
+      "layout": "sections",
+      "roleOnly": "creative direction — 2022",
+      "sections": [
+        {
+          "meta": "#01 music video — 2022",
+          "title": "Fuera de lugar",
+          "sectionClass": "project-section",
+          "type": "video",
+          "video": {
+            "src": "https://player.vimeo.com/video/770896561?title=0&byline=0&portrait=0&dnt=1",
+            "title": "1915 — Fuera de lugar (music video)",
+            "stageClass": "video-stage--1915"
+          }
+        },
+        {
+          "meta": "#02 full album — 2022",
+          "title": "Fuera de lugar (full album)",
+          "sectionClass": "project-section--last",
+          "type": "video",
+          "video": {
+            "src": "https://www.youtube-nocookie.com/embed/naulub_c4aw?rel=0",
+            "title": "1915 — Fuera de lugar (full album film)",
+            "stageClass": "video-stage--1915"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "broke",
+      "name": "Broke Carrey",
+      "title": "Carrito",
+      "role": "music video",
+      "year": "2022",
+      "titleEm": 6,
+      "hoverImage": null,
+      "workPreview": null,
+      "seo": {
+        "title": "Broke Carrey — Carrito (Music Video) | Rocío Gastaldi",
+        "description": "Music video direction by Buenos Aires audiovisual and creative director Rocío Gastaldi for \"Carrito\" by Broke Carrey (2022).",
+        "genre": "Music video",
+        "schemaName": "Broke Carrey — Carrito"
+      },
+      "layout": "video",
+      "video": {
+        "src": "https://player.vimeo.com/video/763461715?title=0&byline=0&portrait=0&dnt=1",
+        "title": "Broke Carrey — Carrito (music video)",
+        "stageClass": "video-stage--broke"
+      }
+    },
+    {
+      "slug": "k4",
+      "name": "K4",
+      "title": "Abrazame",
+      "role": "music video",
+      "year": "2023",
+      "titleEm": 1.4,
+      "hoverImage": {
+        "src": "assets/img/webp/k4-abrazame-600w.webp",
+        "pos": "pos-50-45"
+      },
+      "workPreview": {
+        "src": "assets/img/webp/k4-abrazame.webp"
+      },
+      "seo": {
+        "title": "K4 — Abrazame (Music Video) | Rocío Gastaldi",
+        "description": "Music video direction by Buenos Aires audiovisual and creative director Rocío Gastaldi for \"Abrazame\" by K4 (2023).",
+        "genre": "Music video",
+        "schemaName": "K4 — Abrazame"
+      },
+      "layout": "video",
+      "video": {
+        "src": "https://player.vimeo.com/video/836530391?title=0&byline=0&portrait=0&dnt=1",
+        "title": "K4 — Abrazame (music video)",
+        "stageClass": "video-stage--k4"
+      }
+    },
+    {
+      "slug": "khea",
+      "name": "Khea",
+      "title": "Bien chula",
+      "role": "music video",
+      "year": "2021",
+      "titleEm": 2.4,
+      "hoverImage": {
+        "src": "assets/img/webp/khea-600w.webp"
+      },
+      "workPreview": {
+        "src": "assets/img/webp/khea.webp"
+      },
+      "seo": {
+        "title": "Khea — Bien Chula (Music Video) | Rocío Gastaldi",
+        "description": "Music video direction by Buenos Aires audiovisual and creative director Rocío Gastaldi for \"Bien chula\" by Khea (2021).",
+        "genre": "Music video",
+        "schemaName": "Khea — Bien chula"
+      },
+      "layout": "video",
+      "video": {
+        "src": "https://player.vimeo.com/video/660332842?title=0&byline=0&portrait=0&dnt=1",
+        "title": "Khea — Bien chula (music video)"
+      }
+    },
+    {
+      "slug": "ecko",
+      "name": "Ecko x Cazzu",
+      "title": "Cama vacía",
+      "role": "music video",
+      "year": "2021",
+      "titleEm": 6,
+      "hoverImage": null,
+      "workPreview": null,
+      "seo": {
+        "title": "Ecko x Cazzu — Cama Vacía (Music Video) | Rocío Gastaldi",
+        "description": "Music video direction by Buenos Aires audiovisual and creative director Rocío Gastaldi for \"Cama vacía\" by Ecko x Cazzu (2021).",
+        "genre": "Music video",
+        "schemaName": "Ecko x Cazzu — Cama vacía"
+      },
+      "layout": "video",
+      "video": {
+        "src": "https://player.vimeo.com/video/543730072?title=0&byline=0&portrait=0&dnt=1",
+        "title": "Ecko x Cazzu — Cama vacía (music video)"
+      }
+    }
+  ],
+  "advertising": [
+    {
+      "slug": "ad-gatorade",
+      "name": "Gatorade",
+      "title": "Leogacy",
+      "role": "direction",
+      "year": "2022",
+      "titleClass": "t-gatorade",
+      "titleEm": 4.1,
+      "seo": {
+        "title": "Gatorade — Leogacy (Commercial Direction) | Rocío Gastaldi",
+        "description": "Commercial film direction by Buenos Aires creative and audiovisual director Rocío Gastaldi for Gatorade's \"Leogacy\" campaign (2022).",
+        "genre": "Direction",
+        "schemaName": "Gatorade — Leogacy"
+      },
+      "layout": "video",
+      "video": {
+        "src": "https://player.vimeo.com/video/784576809?title=0&byline=0&portrait=0&dnt=1",
+        "title": "Gatorade — Leogacy (commercial film)"
+      }
+    },
+    {
+      "slug": "ad-burgerking",
+      "name": "Burger King",
+      "title": "Stevenage Challenge",
+      "role": "direction",
+      "year": "2020",
+      "titleClass": "t-burgerking",
+      "titleEm": 5.5,
+      "headLarge": true,
+      "seo": {
+        "title": "Burger King — Stevenage Challenge | Rocío Gastaldi",
+        "description": "Commercial film direction by Buenos Aires creative director Rocío Gastaldi for Burger King's \"Stevenage Challenge\" campaign (2020).",
+        "genre": "Direction",
+        "schemaName": "Burger King — Stevenage Challenge"
+      },
+      "layout": "video",
+      "video": {
+        "src": "https://player.vimeo.com/video/543732039?title=0&byline=0&portrait=0&dnt=1",
+        "title": "Burger King — Stevenage Challenge (commercial film)"
+      }
+    },
+    {
+      "slug": "ad-smirnoff",
+      "name": "Smirnoff",
+      "title": "Smirnoff x Nathy Peluso",
+      "role": "direction",
+      "year": "2024",
+      "titleClass": "t-smirnoff",
+      "titleEm": 3.9,
+      "seo": {
+        "title": "Smirnoff — Smirnoff x Nathy Peluso | Rocío Gastaldi",
+        "description": "Commercial film direction by Buenos Aires creative and audiovisual director Rocío Gastaldi for Smirnoff x Nathy Peluso (2024).",
+        "genre": "Commercial direction",
+        "schemaName": "Smirnoff x Nathy Peluso"
+      },
+      "layout": "video",
+      "video": {
+        "src": "https://player.vimeo.com/video/904770451?title=0&byline=0&portrait=0&dnt=1",
+        "title": "Smirnoff — Smirnoff x Nathy Peluso (commercial film)"
+      }
+    },
+    {
+      "slug": "ad-quilmes",
+      "name": "Quilmes",
+      "title": "Son otros tiempos",
+      "role": "direction",
+      "year": "2023",
+      "titleClass": "t-quilmes",
+      "titleEm": 3.8,
+      "seo": {
+        "title": "Quilmes — Son Otros Tiempos (Direction) | Rocío Gastaldi",
+        "description": "Commercial film direction by Buenos Aires creative and audiovisual director Rocío Gastaldi for Quilmes' \"Son otros tiempos\" campaign (2023).",
+        "genre": "Direction",
+        "schemaName": "Quilmes — Son otros tiempos"
+      },
+      "layout": "video",
+      "video": {
+        "src": "https://player.vimeo.com/video/847094947?h=fa65fa5048&title=0&byline=0&portrait=0&dnt=1",
+        "title": "Quilmes — Son otros tiempos (commercial film)"
+      }
+    },
+    {
+      "slug": "ad-beldent",
+      "name": "Beldent",
+      "title": "Fresh Sparks",
+      "role": "direction",
+      "year": "2021",
+      "titleClass": "t-beldent",
+      "titleEm": 3.6,
+      "seo": {
+        "title": "Beldent — Fresh Sparks (Direction) | Rocío Gastaldi",
+        "description": "Commercial film direction by Buenos Aires creative and audiovisual director Rocío Gastaldi for Beldent's \"Fresh Sparks\" campaign (2021).",
+        "genre": "Direction",
+        "schemaName": "Beldent — Fresh Sparks"
+      },
+      "layout": "video",
+      "video": {
+        "src": "https://player.vimeo.com/video/572202529?title=0&byline=0&portrait=0&dnt=1",
+        "title": "Beldent — Fresh Sparks (commercial film)"
+      }
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "domain": "https://rociogastaldi.com",
+  "siteName": "Rocío Gastaldi",
+  "author": "Rocío Gastaldi",
+  "tagline": "Creative, live show & film direction",
+  "email": "hello@rociogastaldi.com",
+  "instagram": "https://www.instagram.com/rociogastaldi",
+  "vimeo": "https://vimeo.com/rociogastaldi",
+  "ogImage": "https://rociogastaldi.com/assets/img/og-image.png",
+  "lastmod": "2026-12-04",
+  "person": {
+    "name": "Rocío Gastaldi",
+    "jobTitle": "Creative, Live Show & Film Director",
+    "description": "Audiovisual and creative director based in Buenos Aires, Argentina, working across music, film, advertising, and live performance.",
+    "addressLocality": "Buenos Aires",
+    "addressCountry": "AR"
+  },
+  "home": {
+    "seo": {
+      "title": "Rocío Gastaldi — Creative, Live Show & Film Director",
+      "description": "Portfolio of Rocío Gastaldi, Buenos Aires-based creative, live show, and film director working across music videos, world tours, and commercial campaigns."
+    },
+    "selectedProjects": [
+      {
+        "href": "lali.html",
+        "title": "Lali",
+        "subtitle": "Music video",
+        "image": "assets/img/webp/lali-thermal.webp",
+        "imageClass": "ar-16-9",
+        "sizes": "(max-width: 680px) 85vw, 63vw",
+        "alt": "Lali — Disciplina, thermal-camera still",
+        "wrapperClass": "m-left-wide gc-1-8"
+      },
+      {
+        "href": "#",
+        "title": "Dillom",
+        "subtitle": "Creative direction",
+        "image": "assets/img/webp/dillom-pink-desat.webp",
+        "imageClass": "ar-4-5 pos-50-30",
+        "sizes": "(max-width: 680px) 70vw, 31vw",
+        "alt": "Dillom in a ruffled shirt, magenta duotone",
+        "wrapperClass": "t-stagger-lg m-right gc-9-4 mt-120"
+      },
+      {
+        "href": "taichu.html",
+        "title": "Taichu",
+        "subtitle": "Creative direction",
+        "image": "assets/img/webp/taichu-whatsnext-hair.webp",
+        "imageClass": "ar-4-5 pos-45-50",
+        "sizes": "(max-width: 680px) 70vw, 31vw",
+        "alt": "Taichu, What's Next? — hair in motion",
+        "wrapperClass": "m-left gc-1-4"
+      },
+      {
+        "href": "sebastian-yatra.html",
+        "title": "Sebastian Yatra",
+        "subtitle": "Creative direction",
+        "image": "assets/img/webp/yatra-milagro-amen.webp",
+        "imageClass": "ar-16-9 pos-50-40",
+        "sizes": "(max-width: 680px) 85vw, 63vw",
+        "alt": "Sebastian Yatra, Milagro — black and white still",
+        "wrapperClass": "t-stagger-sm m-right-wide gc-5-8 mt-72"
+      }
+    ]
+  },
+  "work": {
+    "seo": {
+      "title": "Selected Work — Music & Advertising | Rocío Gastaldi",
+      "description": "Selected music videos, creative direction, live shows, and advertising campaigns directed by Rocío Gastaldi for Latin American and global artists and brands."
+    }
+  },
+  "about": {
+    "seo": {
+      "title": "About — Rocío Gastaldi | Creative & Film Director",
+      "description": "Biography of Rocío Gastaldi, audiovisual and creative director from Buenos Aires building iconic cinematic universes across music, film, advertising, and live shows."
+    },
+    "es": "Rocío Gastaldi es una directora audiovisual y directora creativa de Buenos Aires, Argentina. Su trabajo atraviesa música, cine, publicidad y shows en vivo. Del concepto a la ejecución, construye universos visuales con iconicidad y una fuerte impronta cinematográfica, dándole a cada proyecto una identidad propia y memorable.",
+    "en": "Rocío Gastaldi is an audiovisual and creative director based in Buenos Aires, Argentina. Her work spans music, film, advertising and live performance. From concept to execution, she builds iconic visual universes with a strong cinematic imprint, giving each project its own memorable identity."
+  },
+  "contact": {
+    "seo": {
+      "title": "Contact — Rocío Gastaldi | Creative & Film Director",
+      "description": "Get in touch with creative, live show, and film director Rocío Gastaldi for music videos, tour direction, and commercial projects — email, Instagram, and Vimeo."
+    }
+  }
+}
