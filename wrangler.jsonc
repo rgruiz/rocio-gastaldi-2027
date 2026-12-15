@@ -2,6 +2,7 @@
   "name": "rocio-gastaldi",
   "compatibility_date": "2026-12-15",
   "main": "./worker.js",
+  "keep_vars": true,
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
