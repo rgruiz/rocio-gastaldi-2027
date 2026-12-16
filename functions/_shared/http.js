@@ -60,3 +60,22 @@ export function sanitizeImageName(name) {
   const allowedExt = ["jpg", "jpeg", "png", "webp"].includes(ext) ? ext : "jpg";
   return `${cleanBase}.${allowedExt}`;
 }
+
+export function resolvePreviewUrl(env, request) {
+  const configured = String(env?.PREVIEW_URL || "").trim();
+  if (/^https?:\/\//i.test(configured)) {
+    return configured;
+  }
+  if (request?.url) {
+    try {
+      const u = new URL(request.url);
+      if (u.hostname.endsWith(".workers.dev")) {
+        const host = u.hostname.startsWith("develop-") ? u.hostname : `develop-${u.hostname}`;
+        return `${u.protocol}//${host}/`;
+      }
+    } catch {
+      // ignore invalid URL
+    }
+  }
+  return "";
+}

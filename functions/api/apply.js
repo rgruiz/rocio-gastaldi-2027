@@ -1,4 +1,4 @@
-import { json, readJsonBody, requireSameOrigin, sanitizeImageName } from "../_shared/http.js";
+import { json, readJsonBody, requireSameOrigin, resolvePreviewUrl, sanitizeImageName } from "../_shared/http.js";
 import { requireAuth } from "../_shared/auth.js";
 import { commitFilesToBranch, readContentState } from "../_shared/github.js";
 import { applyOperations } from "../_shared/apply-ops.js";
@@ -62,7 +62,7 @@ export async function onRequestPost({ request, env }) {
       ok: true,
       commitSha,
       summary: applied.summary,
-      previewUrl: env.PREVIEW_URL || ""
+      previewUrl: resolvePreviewUrl(env, request)
     });
   } catch (e) {
     return json({ error: e.message || "Error al guardar cambios en develop." }, e.status || 500);

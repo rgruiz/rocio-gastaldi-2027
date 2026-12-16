@@ -1,4 +1,4 @@
-import { json } from "../_shared/http.js";
+import { json, resolvePreviewUrl } from "../_shared/http.js";
 import { requireAuth } from "../_shared/auth.js";
 import { getBranchStatus, readContentState } from "../_shared/github.js";
 
@@ -36,7 +36,7 @@ export async function onRequestGet({ request, env }) {
         vimeo: state.site.vimeo
       },
       branch,
-      previewUrl: env.PREVIEW_URL || "",
+      previewUrl: resolvePreviewUrl(env, request),
       prodUrl: env.PROD_URL || state.site.domain || "https://rociogastaldi.com"
     });
   } catch (e) {

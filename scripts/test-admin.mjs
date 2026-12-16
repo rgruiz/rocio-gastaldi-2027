@@ -12,8 +12,9 @@ import {
   clearSessionCookie
 } from "../functions/_shared/auth.js";
 import { applyOperations, normalizeSlug } from "../functions/_shared/apply-ops.js";
-import { sanitizeImageName } from "../functions/_shared/http.js";
+import { resolvePreviewUrl, sanitizeImageName } from "../functions/_shared/http.js";
 import { askGemini } from "../functions/_shared/gemini.js";
+import { findUndoTarget, groupPendingChanges } from "../functions/_shared/github.js";
 import worker from "../worker.js";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
@@ -52,6 +53,25 @@ test("http: sanitizeImageName normalizes accents and unsafe characters", () => {
   assert.equal(sanitizeImageName("Foto Día 01 (Final).JPG"), "foto-dia-01-final.jpg");
   assert.equal(sanitizeImageName("café.png"), "cafe.png");
   assert.equal(sanitizeImageName("weird.exe"), "weird.jpg");
+});
+
+test("http: resolvePreviewUrl uses PREVIEW_URL or infers develop-.workers.dev", () => {
+  assert.equal(
+    resolvePreviewUrl({ PREVIEW_URL: "https://develop-rocio-gastaldi.rgabrielruiz.workers.dev/" }, new Request("https://rociogastaldi.com/api/status")),
+    "https://develop-rocio-gastaldi.rgabrielruiz.workers.dev/"
+  );
+  assert.equal(
+    resolvePreviewUrl({}, new Request("https://rocio-gastaldi.rgabrielruiz.workers.dev/api/status")),
+    "https://develop-rocio-gastaldi.rgabrielruiz.workers.dev/"
+  );
+  assert.equal(
+    resolvePreviewUrl({}, new Request("https://develop-rocio-gastaldi.rgabrielruiz.workers.dev/api/status")),
+    "https://develop-rocio-gastaldi.rgabrielruiz.workers.dev/"
+  );
+  assert.equal(
+    resolvePreviewUrl({}, new Request("https://rociogastaldi.com/api/status")),
+    ""
+  );
 });
 
 test("applyOperations: add_project at position 1, middle, and end", () => {
@@ -202,6 +222,12 @@ test("worker: routes /api/* and delegates static requests to ASSETS", async () =
   );
   assert.equal(methodErrRes.status, 405);
 
+  const undoMethodErr = await worker.fetch(
+    new Request("https://example.com/api/undo", { method: "GET" }),
+    { ASSETS: mockAssets }
+  );
+  assert.equal(undoMethodErr.status, 405);
+
   const assetRes = await worker.fetch(new Request("https://example.com/index.html"), { ASSETS: mockAssets });
   assert.equal(assetRes.status, 200);
   assert.equal(await assetRes.text(), "ASSET:/index.html");
@@ -272,6 +298,78 @@ test("gemini: falls back on 503/524/timeout and fails immediately on 403", async
   } finally {
     globalThis.fetch = origFetch;
   }
+});
+
+test("github: groupPendingChanges and findUndoTarget group edit + chore(build) and support commitSha", () => {
+  assert.deepEqual(findUndoTarget({ ahead_by: 0, base_commit: { sha: "main000" }, commits: [] }), {
+    alreadyUpToDate: true
+  });
+
+  const singleEditCompare = {
+    ahead_by: 2,
+    base_commit: { sha: "main000" },
+    commits: [
+      { sha: "edit001", parents: [{ sha: "main000" }], commit: { message: "Agregar Trueno" } },
+      { sha: "bui0001", parents: [{ sha: "edit001" }], commit: { message: "chore(build): regenerar sitio" } }
+    ]
+  };
+  assert.deepEqual(findUndoTarget(singleEditCompare, "last"), {
+    alreadyUpToDate: false,
+    targetSha: "main000",
+    undoneCount: 1,
+    undoneMessage: "Agregar Trueno",
+    undoneMessages: ["Agregar Trueno"],
+    mode: "last"
+  });
+
+  const twoEditsCompare = {
+    ahead_by: 4,
+    base_commit: { sha: "main000" },
+    commits: [
+      { sha: "edit001", parents: [{ sha: "main000" }], commit: { message: "Agregar Trueno", author: { date: "2026-12-16T12:00:00Z" } } },
+      { sha: "bui0001", parents: [{ sha: "edit001" }], commit: { message: "chore(build): regenerar sitio" } },
+      { sha: "edit002", parents: [{ sha: "bui0001" }], commit: { message: "Mover Dillom al #01", author: { date: "2026-12-16T12:05:00Z" } } },
+      { sha: "bui0002", parents: [{ sha: "edit002" }], commit: { message: "chore(build): regenerar sitio" } }
+    ]
+  };
+
+  const groups = groupPendingChanges(twoEditsCompare);
+  assert.equal(groups.length, 2);
+  assert.equal(groups[0].sha, "edit002");
+  assert.equal(groups[0].revertToSha, "bui0001");
+  assert.equal(groups[0].includesBuild, true);
+  assert.equal(groups[1].sha, "edit001");
+  assert.equal(groups[1].revertToSha, "main000");
+  assert.equal(groups[1].includesBuild, true);
+
+  assert.deepEqual(findUndoTarget(twoEditsCompare, { commitSha: "edit002" }), {
+    alreadyUpToDate: false,
+    targetSha: "bui0001",
+    undoneCount: 1,
+    undoneMessage: "Mover Dillom al #01",
+    undoneMessages: ["Mover Dillom al #01"],
+    mode: "commit"
+  });
+  assert.deepEqual(findUndoTarget(twoEditsCompare, { commitSha: "edit001" }), {
+    alreadyUpToDate: false,
+    targetSha: "main000",
+    undoneCount: 2,
+    undoneMessage: "Agregar Trueno",
+    undoneMessages: ["Mover Dillom al #01", "Agregar Trueno"],
+    mode: "commit"
+  });
+  assert.throws(
+    () => findUndoTarget(twoEditsCompare, { commitSha: "nonexistent" }),
+    /ya no está pendiente/
+  );
+  assert.deepEqual(findUndoTarget(twoEditsCompare, "all"), {
+    alreadyUpToDate: false,
+    targetSha: "main000",
+    undoneCount: 2,
+    undoneMessage: "todos los cambios pendientes en develop",
+    undoneMessages: ["Mover Dillom al #01", "Agregar Trueno"],
+    mode: "all"
+  });
 });
 
 test("syntax check on all functions/, admin/, and worker.js files", () => {
