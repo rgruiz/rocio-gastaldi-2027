@@ -12,7 +12,7 @@ import {
   clearSessionCookie
 } from "../functions/_shared/auth.js";
 import { applyOperations, normalizeSlug } from "../functions/_shared/apply-ops.js";
-import { sanitizeImageName } from "../functions/_shared/http.js";
+import { resolvePreviewUrl, sanitizeImageName } from "../functions/_shared/http.js";
 import { askGemini } from "../functions/_shared/gemini.js";
 import worker from "../worker.js";
 
@@ -52,6 +52,25 @@ test("http: sanitizeImageName normalizes accents and unsafe characters", () => {
   assert.equal(sanitizeImageName("Foto Día 01 (Final).JPG"), "foto-dia-01-final.jpg");
   assert.equal(sanitizeImageName("café.png"), "cafe.png");
   assert.equal(sanitizeImageName("weird.exe"), "weird.jpg");
+});
+
+test("http: resolvePreviewUrl uses PREVIEW_URL or infers develop-.workers.dev", () => {
+  assert.equal(
+    resolvePreviewUrl({ PREVIEW_URL: "https://develop-rocio-gastaldi.rgabrielruiz.workers.dev/" }, new Request("https://rociogastaldi.com/api/status")),
+    "https://develop-rocio-gastaldi.rgabrielruiz.workers.dev/"
+  );
+  assert.equal(
+    resolvePreviewUrl({}, new Request("https://rocio-gastaldi.rgabrielruiz.workers.dev/api/status")),
+    "https://develop-rocio-gastaldi.rgabrielruiz.workers.dev/"
+  );
+  assert.equal(
+    resolvePreviewUrl({}, new Request("https://develop-rocio-gastaldi.rgabrielruiz.workers.dev/api/status")),
+    "https://develop-rocio-gastaldi.rgabrielruiz.workers.dev/"
+  );
+  assert.equal(
+    resolvePreviewUrl({}, new Request("https://rociogastaldi.com/api/status")),
+    ""
+  );
 });
 
 test("applyOperations: add_project at position 1, middle, and end", () => {

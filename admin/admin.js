@@ -85,6 +85,31 @@ function addMessage(kind, text) {
   box.scrollTop = box.scrollHeight;
 }
 
+function showThinkingMessage(label = "Analizando pedido…") {
+  const box = el("chat-messages");
+  const div = document.createElement("div");
+  div.className = "msg msg--ai msg--thinking";
+  div.setAttribute("role", "status");
+
+  const dots = document.createElement("span");
+  dots.className = "typing-dots";
+  dots.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < 3; i++) {
+    dots.appendChild(document.createElement("span"));
+  }
+
+  const span = document.createElement("span");
+  span.textContent = label;
+
+  div.append(dots, span);
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+
+  return () => {
+    if (div.parentNode) div.parentNode.removeChild(div);
+  };
+}
+
 function renderAttachments() {
   const list = el("attachments-list");
   list.innerHTML = "";
@@ -192,10 +217,11 @@ function renderBranchStatus(data) {
     clearPoll();
   }
 
-  if (data.previewUrl) {
+  if (typeof data.previewUrl === "string" && /^https?:\/\//i.test(data.previewUrl)) {
     previewLink.href = data.previewUrl;
     previewLink.hidden = false;
   } else {
+    previewLink.removeAttribute("href");
     previewLink.hidden = true;
   }
 
@@ -389,11 +415,14 @@ el("chat-form").addEventListener("submit", async (e) => {
   if (!prompt) return;
 
   const sendBtn = el("send-btn");
+  const origSendText = sendBtn.textContent;
   sendBtn.disabled = true;
+  sendBtn.textContent = "Enviando…";
   hideProposal();
 
   addMessage("user", prompt + (state.attachments.length ? `\n[Adjuntos: ${state.attachments.map(a => a.name).join(", ")}]` : ""));
   input.value = "";
+  const stopThinking = showThinkingMessage("Analizando pedido…");
 
   try {
     const res = await fetch("/api/chat", {
@@ -421,7 +450,9 @@ el("chat-form").addEventListener("submit", async (e) => {
   } catch (err) {
     addMessage("error", err.message);
   } finally {
+    stopThinking();
     sendBtn.disabled = false;
+    sendBtn.textContent = origSendText;
   }
 });
 
@@ -429,7 +460,9 @@ el("chat-form").addEventListener("submit", async (e) => {
 el("apply-btn").addEventListener("click", async () => {
   if (!state.pendingProposal) return;
   const applyBtn = el("apply-btn");
+  const origApplyText = applyBtn.textContent;
   applyBtn.disabled = true;
+  applyBtn.textContent = "Guardando…";
 
   try {
     const res = await fetch("/api/apply", {
@@ -459,6 +492,7 @@ el("apply-btn").addEventListener("click", async () => {
     addMessage("error", err.message);
   } finally {
     applyBtn.disabled = false;
+    applyBtn.textContent = origApplyText;
   }
 });
 
@@ -480,7 +514,9 @@ el("cancel-publish-btn").addEventListener("click", () => {
 
 el("confirm-publish-btn").addEventListener("click", async () => {
   const btn = el("confirm-publish-btn");
+  const origBtnText = btn.textContent;
   btn.disabled = true;
+  btn.textContent = "Publicando…";
   try {
     const res = await fetch("/api/publish", { method: "POST" });
     if (res.status === 401) {
@@ -504,6 +540,7 @@ el("confirm-publish-btn").addEventListener("click", async () => {
     addMessage("error", err.message);
   } finally {
     btn.disabled = false;
+    btn.textContent = origBtnText;
   }
 });
 
