@@ -16,10 +16,11 @@ export async function onRequestPost({ request, env }) {
     return json({ error: e.message }, e.status || 400);
   }
 
-  const mode = body.mode === "all" ? "all" : "last";
+  const commitSha = typeof body.commitSha === "string" && body.commitSha.trim() ? body.commitSha.trim() : null;
+  const options = commitSha ? { commitSha } : { mode: body.mode === "all" ? "all" : "last" };
 
   try {
-    const result = await undoDevelopChanges(env, mode);
+    const result = await undoDevelopChanges(env, options);
     return json({ ok: true, ...result });
   } catch (e) {
     return json({ error: e.message || "Error al deshacer cambios en develop." }, e.status || 500);

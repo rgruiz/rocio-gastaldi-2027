@@ -197,6 +197,7 @@ function renderBranchStatus(data) {
 
   const wf = data.branch?.latestWorkflow;
   const aheadBy = data.branch?.aheadBy || 0;
+  const changeCount = data.branch?.pendingChangesCount ?? aheadBy;
   const isRunning = wf && (wf.status === "queued" || wf.status === "in_progress");
   const isFailed = wf && wf.status === "completed" && wf.conclusion && wf.conclusion !== "success";
 
@@ -210,7 +211,7 @@ function renderBranchStatus(data) {
     pill.classList.add("status-pill--error");
     clearPoll();
   } else if (aheadBy > 0) {
-    pill.textContent = `Preview lista (${aheadBy} ${aheadBy === 1 ? "cambio" : "cambios"} sin publicar)`;
+    pill.textContent = `Preview lista (${changeCount} ${changeCount === 1 ? "cambio" : "cambios"} sin publicar)`;
     pill.classList.add("status-pill--ready");
     clearPoll();
   } else {
@@ -229,13 +230,17 @@ function renderBranchStatus(data) {
   undoBtn.disabled = !(aheadBy > 0 && !isRunning);
   publishBtn.disabled = !(aheadBy > 0 && !isRunning && !isFailed);
 
-  const commits = data.branch?.commits || [];
-  if (commits.length > 0) {
+  const pendingChanges = data.branch?.pendingChanges;
+  const listItems = Array.isArray(pendingChanges) && pendingChanges.length > 0
+    ? pendingChanges
+    : (data.branch?.commits || []);
+
+  if (listItems.length > 0) {
     commitsBox.hidden = false;
     commitsList.innerHTML = "";
-    for (const c of commits) {
+    for (const c of listItems) {
       const li = document.createElement("li");
-      li.textContent = `${c.sha} — ${c.message}`;
+      li.textContent = `${c.shortSha || c.sha} — ${c.message}`;
       commitsList.appendChild(li);
     }
   } else {
@@ -546,14 +551,75 @@ el("confirm-publish-btn").addEventListener("click", async () => {
   }
 });
 
+function formatShortDate(iso) {
+  if (!iso) return "";
+  try {
+    return new Date(iso).toLocaleString("es-AR", {
+      day: "2-digit",
+      month: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+  } catch {
+    return "";
+  }
+}
+
 // Undo develop changes modal
 el("undo-btn").addEventListener("click", () => {
   const branch = state.statusData?.branch || {};
-  const lastMsg = branch.lastUserCommit?.message || "el último cambio";
-  const userCount = branch.userCommitsCount || 0;
-  el("undo-modal-desc").textContent =
-    `Se va a revertir "${lastMsg}" en la rama develop (la web oficial en main no se toca).`;
-  el("confirm-undo-all-btn").hidden = userCount <= 1;
+  const changes = Array.isArray(branch.pendingChanges) ? branch.pendingChanges : [];
+  const totalPending = branch.pendingChangesCount || changes.length;
+  const listEl = el("undo-list");
+  listEl.innerHTML = "";
+
+  if (changes.length === 0) {
+    const li = document.createElement("li");
+    li.className = "undo-row";
+    li.textContent = "No hay cambios pendientes para deshacer.";
+    listEl.appendChild(li);
+    el("undo-modal").hidden = false;
+    return;
+  }
+
+  changes.forEach((item, idx) => {
+    const li = document.createElement("li");
+    li.className = "undo-row";
+
+    const info = document.createElement("div");
+    info.className = "undo-row-info";
+
+    const title = document.createElement("div");
+    title.className = "undo-row-title";
+    title.textContent = item.message;
+
+    const meta = document.createElement("div");
+    meta.className = "undo-row-meta";
+    const dateStr = formatShortDate(item.date);
+    meta.textContent = [
+      dateStr,
+      item.shortSha,
+      item.includesBuild ? "incluye compilación" : ""
+    ].filter(Boolean).join(" · ");
+
+    info.append(title, meta);
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = idx === 0 ? "btn btn--primary undo-row-btn" : "btn undo-row-btn";
+    if (idx === 0) {
+      btn.textContent = "Deshacer";
+    } else if (idx === changes.length - 1 && changes.length === totalPending) {
+      btn.textContent = `Volver a producción (${idx + 1} cambios)`;
+    } else {
+      btn.textContent = `Volver hasta acá (${idx + 1} cambios)`;
+    }
+    btn.addEventListener("click", () => runUndo({ commitSha: item.sha }, btn));
+
+    li.append(info, btn);
+    listEl.appendChild(li);
+  });
+
   el("undo-modal").hidden = false;
 });
 
@@ -561,20 +627,17 @@ el("cancel-undo-btn").addEventListener("click", () => {
   el("undo-modal").hidden = true;
 });
 
-async function runUndo(mode) {
-  const lastBtn = el("confirm-undo-last-btn");
-  const allBtn = el("confirm-undo-all-btn");
-  const activeBtn = mode === "all" ? allBtn : lastBtn;
+async function runUndo(payload, activeBtn) {
+  const modalBtns = Array.from(el("undo-modal").querySelectorAll("button"));
   const origText = activeBtn.textContent;
-  lastBtn.disabled = true;
-  allBtn.disabled = true;
+  modalBtns.forEach(b => { b.disabled = true; });
   activeBtn.textContent = "Deshaciendo…";
 
   try {
     const res = await fetch("/api/undo", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mode })
+      body: JSON.stringify(payload)
     });
     if (res.status === 401) {
       el("undo-modal").hidden = true;
@@ -586,24 +649,27 @@ async function runUndo(mode) {
 
     el("undo-modal").hidden = true;
     hideProposal();
-    addMessage(
-      "system",
-      data.alreadyUpToDate
-        ? "La preview ya estaba igual que producción."
-        : `Se revirtió "${data.undoneMessage}" en develop. En unos segundos la preview vuelve al estado anterior.`
-    );
+    if (data.alreadyUpToDate) {
+      addMessage("system", "La preview ya estaba igual que producción.");
+    } else if (data.undoneCount > 1) {
+      addMessage(
+        "system",
+        `Se revirtieron ${data.undoneCount} cambios en develop (hasta antes de "${data.undoneMessage}"). En unos segundos la preview vuelve al estado anterior.`
+      );
+    } else {
+      addMessage(
+        "system",
+        `Se deshizo "${data.undoneMessage}" en develop. En unos segundos la preview vuelve al estado anterior.`
+      );
+    }
     await refreshStatus();
   } catch (err) {
     el("undo-modal").hidden = true;
     addMessage("error", err.message);
   } finally {
-    lastBtn.disabled = false;
-    allBtn.disabled = false;
+    modalBtns.forEach(b => { b.disabled = false; });
     activeBtn.textContent = origText;
   }
 }
-
-el("confirm-undo-last-btn").addEventListener("click", () => runUndo("last"));
-el("confirm-undo-all-btn").addEventListener("click", () => runUndo("all"));
 
 init();

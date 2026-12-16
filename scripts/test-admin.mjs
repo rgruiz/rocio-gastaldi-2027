@@ -14,7 +14,7 @@ import {
 import { applyOperations, normalizeSlug } from "../functions/_shared/apply-ops.js";
 import { resolvePreviewUrl, sanitizeImageName } from "../functions/_shared/http.js";
 import { askGemini } from "../functions/_shared/gemini.js";
-import { findUndoTarget } from "../functions/_shared/github.js";
+import { findUndoTarget, groupPendingChanges } from "../functions/_shared/github.js";
 import worker from "../worker.js";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
@@ -300,7 +300,7 @@ test("gemini: falls back on 503/524/timeout and fails immediately on 403", async
   }
 });
 
-test("github: findUndoTarget skips chore(build) commits and supports mode=all", () => {
+test("github: groupPendingChanges and findUndoTarget group edit + chore(build) and support commitSha", () => {
   assert.deepEqual(findUndoTarget({ ahead_by: 0, base_commit: { sha: "main000" }, commits: [] }), {
     alreadyUpToDate: true
   });
@@ -316,7 +316,9 @@ test("github: findUndoTarget skips chore(build) commits and supports mode=all", 
   assert.deepEqual(findUndoTarget(singleEditCompare, "last"), {
     alreadyUpToDate: false,
     targetSha: "main000",
+    undoneCount: 1,
     undoneMessage: "Agregar Trueno",
+    undoneMessages: ["Agregar Trueno"],
     mode: "last"
   });
 
@@ -324,22 +326,48 @@ test("github: findUndoTarget skips chore(build) commits and supports mode=all", 
     ahead_by: 4,
     base_commit: { sha: "main000" },
     commits: [
-      { sha: "edit001", parents: [{ sha: "main000" }], commit: { message: "Agregar Trueno" } },
+      { sha: "edit001", parents: [{ sha: "main000" }], commit: { message: "Agregar Trueno", author: { date: "2026-12-16T12:00:00Z" } } },
       { sha: "bui0001", parents: [{ sha: "edit001" }], commit: { message: "chore(build): regenerar sitio" } },
-      { sha: "edit002", parents: [{ sha: "bui0001" }], commit: { message: "Mover Dillom al #01" } },
+      { sha: "edit002", parents: [{ sha: "bui0001" }], commit: { message: "Mover Dillom al #01", author: { date: "2026-12-16T12:05:00Z" } } },
       { sha: "bui0002", parents: [{ sha: "edit002" }], commit: { message: "chore(build): regenerar sitio" } }
     ]
   };
-  assert.deepEqual(findUndoTarget(twoEditsCompare, "last"), {
+
+  const groups = groupPendingChanges(twoEditsCompare);
+  assert.equal(groups.length, 2);
+  assert.equal(groups[0].sha, "edit002");
+  assert.equal(groups[0].revertToSha, "bui0001");
+  assert.equal(groups[0].includesBuild, true);
+  assert.equal(groups[1].sha, "edit001");
+  assert.equal(groups[1].revertToSha, "main000");
+  assert.equal(groups[1].includesBuild, true);
+
+  assert.deepEqual(findUndoTarget(twoEditsCompare, { commitSha: "edit002" }), {
     alreadyUpToDate: false,
     targetSha: "bui0001",
+    undoneCount: 1,
     undoneMessage: "Mover Dillom al #01",
-    mode: "last"
+    undoneMessages: ["Mover Dillom al #01"],
+    mode: "commit"
   });
+  assert.deepEqual(findUndoTarget(twoEditsCompare, { commitSha: "edit001" }), {
+    alreadyUpToDate: false,
+    targetSha: "main000",
+    undoneCount: 2,
+    undoneMessage: "Agregar Trueno",
+    undoneMessages: ["Mover Dillom al #01", "Agregar Trueno"],
+    mode: "commit"
+  });
+  assert.throws(
+    () => findUndoTarget(twoEditsCompare, { commitSha: "nonexistent" }),
+    /ya no está pendiente/
+  );
   assert.deepEqual(findUndoTarget(twoEditsCompare, "all"), {
     alreadyUpToDate: false,
     targetSha: "main000",
+    undoneCount: 2,
     undoneMessage: "todos los cambios pendientes en develop",
+    undoneMessages: ["Mover Dillom al #01", "Agregar Trueno"],
     mode: "all"
   });
 });

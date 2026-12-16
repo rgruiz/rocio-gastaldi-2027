@@ -140,38 +140,72 @@ function isAutoBuildCommit(c) {
   return firstLine(c?.commit?.message).startsWith("chore(build):");
 }
 
-export function findUndoTarget(compare, mode = "last") {
+export function groupPendingChanges(compare) {
   const commits = Array.isArray(compare?.commits) ? compare.commits : [];
-  if (!compare?.ahead_by || commits.length === 0 || !compare?.base_commit?.sha) {
+  const baseSha = compare?.base_commit?.sha;
+  if (!compare?.ahead_by || commits.length === 0 || !baseSha) {
+    return [];
+  }
+
+  const chronological = [];
+  for (const c of commits) {
+    if (isAutoBuildCommit(c) && chronological.length > 0) {
+      chronological[chronological.length - 1].includesBuild = true;
+      continue;
+    }
+    chronological.push({
+      sha: c.sha,
+      shortSha: c.sha.slice(0, 7),
+      message: firstLine(c?.commit?.message) || c.sha.slice(0, 7),
+      date: c?.commit?.author?.date || null,
+      revertToSha: chronological.length === 0 ? baseSha : (c?.parents?.[0]?.sha || baseSha),
+      includesBuild: false
+    });
+  }
+
+  return chronological.reverse();
+}
+
+export function findUndoTarget(compare, options = "last") {
+  const groups = groupPendingChanges(compare);
+  if (groups.length === 0) {
     return { alreadyUpToDate: true };
   }
 
-  if (mode === "all") {
+  const opts = typeof options === "string" ? { mode: options } : (options || {});
+
+  if (opts.commitSha) {
+    const idx = groups.findIndex(g => g.sha === opts.commitSha);
+    if (idx === -1) {
+      throw new Error("Ese cambio ya no está pendiente en develop.");
+    }
     return {
       alreadyUpToDate: false,
-      targetSha: compare.base_commit.sha,
+      targetSha: groups[idx].revertToSha,
+      undoneCount: idx + 1,
+      undoneMessage: groups[idx].message,
+      undoneMessages: groups.slice(0, idx + 1).map(g => g.message),
+      mode: "commit"
+    };
+  }
+
+  if (opts.mode === "all") {
+    return {
+      alreadyUpToDate: false,
+      targetSha: groups[groups.length - 1].revertToSha,
+      undoneCount: groups.length,
       undoneMessage: "todos los cambios pendientes en develop",
+      undoneMessages: groups.map(g => g.message),
       mode: "all"
     };
   }
 
-  for (let i = commits.length - 1; i >= 0; i--) {
-    const c = commits[i];
-    if (!isAutoBuildCommit(c)) {
-      const targetSha = c?.parents?.[0]?.sha || compare.base_commit.sha;
-      return {
-        alreadyUpToDate: false,
-        targetSha,
-        undoneMessage: firstLine(c?.commit?.message) || c.sha.slice(0, 7),
-        mode: "last"
-      };
-    }
-  }
-
   return {
     alreadyUpToDate: false,
-    targetSha: compare.base_commit.sha,
-    undoneMessage: firstLine(commits[commits.length - 1]?.commit?.message) || "último build",
+    targetSha: groups[0].revertToSha,
+    undoneCount: 1,
+    undoneMessage: groups[0].message,
+    undoneMessages: [groups[0].message],
     mode: "last"
   };
 }
@@ -188,16 +222,18 @@ export async function getBranchStatus(env) {
   ) || (runs.workflow_runs || [])[0] || null;
 
   const allCommits = Array.isArray(compare.commits) ? compare.commits : [];
-  const userCommits = allCommits.filter(c => !isAutoBuildCommit(c));
-  const lastUserRaw = userCommits[userCommits.length - 1] || allCommits[allCommits.length - 1] || null;
+  const groups = groupPendingChanges(compare);
+  const lastGroup = groups[0] || null;
 
   return {
     aheadBy: compare.ahead_by || 0,
     behindBy: compare.behind_by || 0,
-    userCommitsCount: userCommits.length,
-    lastUserCommit: lastUserRaw ? {
-      sha: lastUserRaw.sha.slice(0, 7),
-      message: firstLine(lastUserRaw.commit?.message)
+    pendingChanges: groups.slice(0, 15),
+    pendingChangesCount: groups.length,
+    userCommitsCount: groups.length,
+    lastUserCommit: lastGroup ? {
+      sha: lastGroup.shortSha,
+      message: lastGroup.message
     } : null,
     commits: allCommits.slice(-5).reverse().map(c => ({
       sha: c.sha.slice(0, 7),
@@ -213,9 +249,9 @@ export async function getBranchStatus(env) {
   };
 }
 
-export async function undoDevelopChanges(env, mode = "last") {
+export async function undoDevelopChanges(env, options = { mode: "last" }) {
   const compare = await ghFetch(env, "/compare/main...develop");
-  const plan = findUndoTarget(compare, mode);
+  const plan = findUndoTarget(compare, options);
   if (plan.alreadyUpToDate) {
     return { alreadyUpToDate: true };
   }
@@ -228,7 +264,9 @@ export async function undoDevelopChanges(env, mode = "last") {
   return {
     alreadyUpToDate: false,
     targetSha: plan.targetSha,
+    undoneCount: plan.undoneCount,
     undoneMessage: plan.undoneMessage,
+    undoneMessages: plan.undoneMessages,
     mode: plan.mode
   };
 }

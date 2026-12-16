@@ -516,6 +516,50 @@ body {
   padding: 24px;
 }
 
+.modal-card--wide {
+  max-width: 560px;
+}
+
+.undo-list {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+  max-height: 320px;
+  overflow-y: auto;
+  border-top: 1px solid #000;
+}
+
+.undo-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.undo-row-info {
+  min-width: 0;
+}
+
+.undo-row-title {
+  font-size: 14px;
+  font-weight: 500;
+  word-break: break-word;
+}
+
+.undo-row-meta {
+  font-size: 12px;
+  color: #6b6b6b;
+  margin-top: 2px;
+}
+
+.undo-row-btn {
+  flex-shrink: 0;
+  font-size: 13px;
+  padding: 6px 10px;
+}
+
 .modal-card h2 {
   margin: 0 0 10px;
   font-size: 20px;
