@@ -207,7 +207,7 @@ test("worker: routes /api/* and delegates static requests to ASSETS", async () =
   assert.equal(await assetRes.text(), "ASSET:/index.html");
 });
 
-test("gemini: falls back to next model on 503 high demand and fails immediately on 403", async () => {
+test("gemini: falls back on 503/524/timeout and fails immediately on 403", async () => {
   const origFetch = globalThis.fetch;
   try {
     const calledModels = [];
@@ -216,6 +216,9 @@ test("gemini: falls back to next model on 503 high demand and fails immediately 
       calledModels.push(decodeURIComponent(m[1]));
       if (calledModels.length === 1) {
         return new Response(JSON.stringify({ error: { message: "This model is currently experiencing high demand." } }), { status: 503 });
+      }
+      if (calledModels.length === 2) {
+        return new Response("", { status: 524 });
       }
       return new Response(JSON.stringify({
         candidates: [{ content: { parts: [{ text: JSON.stringify({ mode: "question", reply: "¿Cuál es el link de Vimeo?" }) }] } }]
@@ -226,9 +229,35 @@ test("gemini: falls back to next model on 503 high demand and fails immediately 
       { GEMINI_API_KEY: "test-key", GEMINI_MODEL: "gemini-4-hydrogen" },
       { prompt: "Sumá a Trueno", stateSummary: { music: [], advertising: [] } }
     );
-    assert.deepEqual(calledModels, ["gemini-4-hydrogen", "gemini-3.8-flash"]);
-    assert.equal(res.modelUsed, "gemini-3.8-flash");
+    assert.deepEqual(calledModels, ["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-2.5-flash"]);
+    assert.equal(res.modelUsed, "gemini-2.5-flash");
     assert.equal(res.mode, "question");
+
+    // Slow hanging model aborts after timeoutMs and falls back to next model
+    const slowCalls = [];
+    globalThis.fetch = async (url, opts) => {
+      const m = String(url).match(/\/models\/([^:]+):generateContent/);
+      const modelName = decodeURIComponent(m[1]);
+      slowCalls.push(modelName);
+      if (slowCalls.length === 1) {
+        return new Promise((_, reject) => {
+          opts.signal.addEventListener("abort", () => {
+            const e = new Error("Aborted");
+            e.name = "AbortError";
+            reject(e);
+          });
+        });
+      }
+      return new Response(JSON.stringify({
+        candidates: [{ content: { parts: [{ text: JSON.stringify({ mode: "question", reply: "Listo" }) }] } }]
+      }), { status: 200 });
+    };
+    const timeoutRes = await askGemini(
+      { GEMINI_API_KEY: "test-key", GEMINI_MODEL: "gemini-4-hydrogen" },
+      { prompt: "Hola", stateSummary: { music: [], advertising: [] }, timeoutMs: 30 }
+    );
+    assert.deepEqual(slowCalls, ["gemini-4-hydrogen", "gemini-3.8-flash"]);
+    assert.equal(timeoutRes.modelUsed, "gemini-3.8-flash");
 
     const authCalls = [];
     globalThis.fetch = async (url) => {

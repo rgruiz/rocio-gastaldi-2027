@@ -77,14 +77,14 @@ REGLAS IMPORTANTES:
 - Nunca modifiques slugs existentes sin que Rocío lo pida explícitamente.`;
 
 const DEFAULT_FALLBACK_MODELS = [
-  "gemini-4-hydrogen",
   "gemini-3.8-flash",
+  "gemini-2.5-flash",
   "gemini-3.6-flash",
   "gemini-3.5-flash-lite",
-  "gemini-2.5-flash"
+  "gemini-4-hydrogen"
 ];
 
-const FALLBACK_STATUSES = new Set([404, 429, 500, 502, 503, 504]);
+const FALLBACK_STATUSES = new Set([404, 429, 500, 502, 503, 504, 524]);
 
 function buildModelQueue(env) {
   const raw = [
@@ -103,7 +103,24 @@ function buildModelQueue(env) {
   return queue;
 }
 
-export async function askGemini(env, { prompt, history = [], stateSummary, uploadedFiles = [] }) {
+function buildPayload(systemPrompt, contents, model) {
+  const generationConfig = {
+    responseMimeType: "application/json",
+    temperature: 0.2
+  };
+  if (model.startsWith("gemini-2.5-")) {
+    generationConfig.thinkingConfig = { thinkingBudget: 0 };
+  }
+  return JSON.stringify({
+    systemInstruction: {
+      parts: [{ text: systemPrompt }]
+    },
+    contents,
+    generationConfig
+  });
+}
+
+export async function askGemini(env, { prompt, history = [], stateSummary, uploadedFiles = [], timeoutMs = 15_000 }) {
   if (!env?.GEMINI_API_KEY) {
     throw new Error("Falta la variable GEMINI_API_KEY en Cloudflare.");
   }
@@ -134,30 +151,31 @@ export async function askGemini(env, { prompt, history = [], stateSummary, uploa
     parts: [{ text: contextBlock }]
   });
 
-  const payload = JSON.stringify({
-    systemInstruction: {
-      parts: [{ text: SYSTEM_PROMPT }]
-    },
-    contents,
-    generationConfig: {
-      responseMimeType: "application/json",
-      temperature: 0.2
-    }
-  });
-
   const modelsToTry = buildModelQueue(env);
   let lastErrorMsg = "";
 
   for (const model of modelsToTry) {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-    const res = await fetch(url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": env.GEMINI_API_KEY
-      },
-      body: payload
-    });
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+    let res;
+    try {
+      res = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": env.GEMINI_API_KEY
+        },
+        body: buildPayload(SYSTEM_PROMPT, contents, model),
+        signal: controller.signal
+      });
+    } catch (err) {
+      lastErrorMsg = err?.name === "AbortError" ? `${model}: timeout` : `${model}: ${err?.message || "error de red"}`;
+      continue;
+    } finally {
+      clearTimeout(timer);
+    }
 
     const data = await res.json().catch(() => null);
     if (!res.ok) {
