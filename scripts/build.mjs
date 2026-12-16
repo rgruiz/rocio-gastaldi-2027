@@ -279,17 +279,25 @@ function buildIndexHtml(site, projects) {
     })
     .join(", ");
 
+  const HOME_SELECTED_SLOTS = [
+    { wrapperClass: "m-left-wide gc-1-8", ar: "ar-16-9", sizes: "(max-width: 680px) 85vw, 63vw" },
+    { wrapperClass: "t-stagger-lg m-right gc-9-4 mt-120", ar: "ar-4-5", sizes: "(max-width: 680px) 70vw, 31vw" },
+    { wrapperClass: "m-left gc-1-4", ar: "ar-4-5", sizes: "(max-width: 680px) 70vw, 31vw" },
+    { wrapperClass: "t-stagger-sm m-right-wide gc-5-8 mt-72", ar: "ar-16-9", sizes: "(max-width: 680px) 85vw, 63vw" }
+  ];
+
   const featuredCards = site.home.selectedProjects
     .map((card, i) => {
+      const slot = HOME_SELECTED_SLOTS[i % HOME_SELECTED_SLOTS.length];
       const num = pad2(i + 1);
       const info = getWebpInfo(card.image, ROOT, { checkOnly: CHECK_MODE });
       const imgHtml = renderImgAttr(info, {
-        cls: card.imageClass,
-        sizes: card.sizes,
-        alt: card.alt,
+        cls: card.imageClass || slot.ar,
+        sizes: card.sizes || slot.sizes,
+        alt: card.alt || `${card.title}${card.subtitle ? ` — ${card.subtitle}` : ""}`,
         loading: "lazy"
       });
-      return `<div class="${esc(card.wrapperClass)}"><a href="${esc(card.href)}">${imgHtml}<p class="cap">(${num}) <b>${esc(card.title)}</b> — ${esc(card.subtitle)}</p></a></div>`;
+      return `<div class="${esc(card.wrapperClass || slot.wrapperClass)}"><a href="${esc(card.href)}">${imgHtml}<p class="cap">(${num}) <b>${esc(card.title)}</b> — ${esc(card.subtitle)}</p></a></div>`;
     })
     .join("\n");
 

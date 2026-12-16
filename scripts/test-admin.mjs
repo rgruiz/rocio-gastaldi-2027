@@ -200,6 +200,103 @@ test("applyOperations: update_about, update_contact, update_selected_projects", 
   assert.equal(res.site.about.es, "Nueva bio ES");
   assert.equal(res.site.email, "hola@rociogastaldi.com");
   assert.equal(res.site.home.selectedProjects[1].href, "dillom.html");
+  assert.equal(res.site.home.selectedProjects[1].imageClass, "ar-4-5 pos-50-30");
+});
+
+test("applyOperations: add_selected_project adds at position 1 and end, reassigning choreography", () => {
+  const state = loadCurrentState();
+  const res = applyOperations(state, [
+    {
+      op: "add_selected_project",
+      position: 1,
+      project: {
+        href: "nicki-nicole",
+        title: "Nicki Nicole",
+        subtitle: "Alma",
+        image: "assets/img/nicki-cover.jpg",
+        pos: "pos-50-40"
+      }
+    },
+    {
+      op: "add_selected_project",
+      project: {
+        href: "ca7riel.html",
+        title: "Ca7riel & Paco",
+        subtitle: "Tiny Desk",
+        image: "assets/img/ca7riel-cover.jpg"
+      }
+    }
+  ]);
+  const list = res.site.home.selectedProjects;
+  assert.equal(list.length, 6);
+  assert.equal(list[0].href, "nicki-nicole.html");
+  assert.equal(list[0].wrapperClass, "m-left-wide gc-1-8");
+  assert.equal(list[0].imageClass, "ar-16-9 pos-50-40");
+  // Previous #1 (Lali) shifted to slot 2 (index 1)
+  assert.equal(list[1].title, "Lali");
+  assert.equal(list[1].wrapperClass, "t-stagger-lg m-right gc-9-4 mt-120");
+  assert.equal(list[1].imageClass, "ar-4-5");
+  // Dillom shifted to slot 3 (index 2), preserving pos-50-30 with ar-4-5
+  assert.equal(list[2].title, "Dillom");
+  assert.equal(list[2].imageClass, "ar-4-5 pos-50-30");
+  // 5th item wraps to slot 0, 6th item wraps to slot 1
+  assert.equal(list[4].title, "Sebastian Yatra");
+  assert.equal(list[4].wrapperClass, "m-left-wide gc-1-8");
+  assert.equal(list[4].imageClass, "ar-16-9 pos-50-40");
+  assert.equal(list[5].title, "Ca7riel & Paco");
+  assert.equal(list[5].wrapperClass, "t-stagger-lg m-right gc-9-4 mt-120");
+  assert.equal(list[5].imageClass, "ar-4-5");
+});
+
+test("applyOperations: reorder_selected_projects supports from/to and order array", () => {
+  const state = loadCurrentState();
+  const res1 = applyOperations(state, [
+    { op: "reorder_selected_projects", from: 4, to: 1 }
+  ]);
+  assert.deepEqual(
+    res1.site.home.selectedProjects.map((p) => p.title),
+    ["Sebastian Yatra", "Lali", "Dillom", "Taichu"]
+  );
+  // Sebastian Yatra moved to slot 0 (ar-16-9, preserves pos-50-40)
+  assert.equal(res1.site.home.selectedProjects[0].wrapperClass, "m-left-wide gc-1-8");
+  assert.equal(res1.site.home.selectedProjects[0].imageClass, "ar-16-9 pos-50-40");
+  // Taichu shifted to slot 3 (ar-16-9, preserves pos-45-50)
+  assert.equal(res1.site.home.selectedProjects[3].wrapperClass, "t-stagger-sm m-right-wide gc-5-8 mt-72");
+  assert.equal(res1.site.home.selectedProjects[3].imageClass, "ar-16-9 pos-45-50");
+
+  const res2 = applyOperations(state, [
+    { op: "reorder_selected_projects", order: ["taichu", "Lali", "Dillom", 4] }
+  ]);
+  assert.deepEqual(
+    res2.site.home.selectedProjects.map((p) => p.title),
+    ["Taichu", "Lali", "Dillom", "Sebastian Yatra"]
+  );
+  assert.equal(res2.site.home.selectedProjects[0].imageClass, "ar-16-9 pos-45-50");
+  assert.equal(res2.site.home.selectedProjects[1].imageClass, "ar-4-5");
+  assert.equal(res2.site.home.selectedProjects[2].imageClass, "ar-4-5 pos-50-30");
+  assert.equal(res2.site.home.selectedProjects[3].imageClass, "ar-16-9 pos-50-40");
+});
+
+test("applyOperations: delete_selected_project removes item, updates slots, and guards last item", () => {
+  const state = loadCurrentState();
+  const res = applyOperations(state, [
+    { op: "delete_selected_project", index: 1 }
+  ]);
+  assert.deepEqual(
+    res.site.home.selectedProjects.map((p) => p.title),
+    ["Dillom", "Taichu", "Sebastian Yatra"]
+  );
+  assert.equal(res.site.home.selectedProjects[0].wrapperClass, "m-left-wide gc-1-8");
+  assert.equal(res.site.home.selectedProjects[0].imageClass, "ar-16-9 pos-50-30");
+
+  assert.throws(
+    () => applyOperations(res, [
+      { op: "delete_selected_project", title: "Dillom" },
+      { op: "delete_selected_project", href: "taichu.html" },
+      { op: "delete_selected_project", index: 1 }
+    ]),
+    /al menos 1/
+  );
 });
 
 test("worker: routes /api/* and delegates static requests to ASSETS", async () => {

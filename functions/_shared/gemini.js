@@ -66,8 +66,17 @@ OPERACIONES PERMITIDAS:
 6. update_contact:
 { "op": "update_contact", "email": "...", "instagram": "https://...", "vimeo": "https://..." }
 
-7. update_selected_projects:
-{ "op": "update_selected_projects", "index": 1, "patch": { "href": "...", "title": "...", "subtitle": "...", "image": "assets/img/...", "alt": "..." } }
+7. Destacados de portada (sección "(selected projects)" de index.html):
+- update_selected_projects:
+  { "op": "update_selected_projects", "index": 1, "patch": { "href": "slug.html", "title": "...", "subtitle": "...", "image": "assets/img/...", "alt": "..." } }
+- add_selected_project ("position" es 1..N+1 opcional; si se omite se agrega al final):
+  { "op": "add_selected_project", "position": 1, "project": { "href": "slug.html", "title": "...", "subtitle": "...", "image": "assets/img/...", "alt": "..." } }
+- reorder_selected_projects (mover una posición o indicar el nuevo orden completo por índice 1..N, título o slug):
+  { "op": "reorder_selected_projects", "from": 3, "to": 1 }
+  o bien: { "op": "reorder_selected_projects", "order": ["Lali", "Taichu", "Dillom", "Sebastian Yatra"] }
+- delete_selected_project (indicar "index" 1..N, "href" o "title"; debe quedar al menos 1 destacado):
+  { "op": "delete_selected_project", "index": 4 }
+Nota portada: la grilla asimétrica y proporciones (16:9 / 4:5) se recalculan automáticamente al agregar, quitar o reordenar destacados; "href" debe apuntar al "<slug>.html" del proyecto.
 
 REGLAS IMPORTANTES:
 - Cuando Rocío adjunta imágenes en el mensaje, los nombres exactos disponibles vienen en "Imágenes adjuntas". Referencialas SIEMPRE como "assets/img/<filename>". Nunca inventes rutas de archivos que no existan ni en el catálogo ni en las imágenes adjuntas.

@@ -27,7 +27,16 @@ export async function onRequestGet({ request, env }) {
     return json({
       catalog: {
         music: state.projects.music.map(summarizeProject),
-        advertising: state.projects.advertising.map(summarizeProject)
+        advertising: state.projects.advertising.map(summarizeProject),
+        selected: (state.site.home?.selectedProjects || []).map((item, i) => ({
+          num: String(i + 1).padStart(2, "0"),
+          slug: item.href,
+          name: item.title,
+          title: item.subtitle,
+          role: item.href,
+          year: "",
+          layout: "home"
+        }))
       },
       about: state.site.about,
       contact: {

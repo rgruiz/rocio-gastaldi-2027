@@ -1,5 +1,5 @@
 const state = {
-  catalog: { music: [], advertising: [] },
+  catalog: { music: [], advertising: [], selected: [] },
   activeCategory: "music",
   history: [],
   attachments: [], // { name, base64, dataUrl, width, height }
@@ -174,12 +174,12 @@ function renderCatalog() {
     name.textContent = item.title ? `${item.name} — ${item.title}` : item.name;
     const meta = document.createElement("div");
     meta.className = "catalog-meta";
-    meta.textContent = `${item.role} · ${item.layout}`;
+    meta.textContent = item.layout === "home" ? item.slug : `${item.role} · ${item.layout}`;
     info.append(name, meta);
 
     const year = document.createElement("span");
     year.className = "mono muted";
-    year.textContent = item.year;
+    year.textContent = item.year || "";
 
     li.append(num, info, year);
     list.appendChild(li);
