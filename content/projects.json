@@ -434,8 +434,12 @@
       "year": "2019",
       "titleEm": 10.9,
       "desktopFs": "80px",
-      "hoverImage": null,
-      "workPreview": null,
+      "hoverImage": {
+        "src": "assets/img/paco-catriel-jala-jala.jpg"
+      },
+      "workPreview": {
+        "src": "assets/img/paco-catriel-jala-jala.jpg"
+      },
       "seo": {
         "title": "Ca7riel & Paco Amoroso — Jala Jala | Rocío Gastaldi",
         "description": "Music video direction by Buenos Aires audiovisual director Rocío Gastaldi for \"Jala Jala\" by Ca7riel & Paco Amoroso (2019).",
