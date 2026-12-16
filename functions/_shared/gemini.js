@@ -76,13 +76,54 @@ REGLAS IMPORTANTES:
 - Para links de Vimeo o YouTube, pasá la URL tal como la dio Rocío (ej. https://vimeo.com/123456789 o https://vimeo.com/123456789/hash); el sistema la normaliza automáticamente.
 - Nunca modifiques slugs existentes sin que Rocío lo pida explícitamente.`;
 
-export async function askGemini(env, { prompt, history = [], stateSummary, uploadedFiles = [] }) {
+const DEFAULT_FALLBACK_MODELS = [
+  "gemini-3.8-flash",
+  "gemini-2.5-flash",
+  "gemini-3.6-flash",
+  "gemini-3.5-flash-lite",
+  "gemini-4-hydrogen"
+];
+
+const FALLBACK_STATUSES = new Set([404, 429, 500, 502, 503, 504, 524]);
+
+function buildModelQueue(env) {
+  const raw = [
+    env.GEMINI_MODEL,
+    ...(env.GEMINI_FALLBACK_MODELS ? String(env.GEMINI_FALLBACK_MODELS).split(",") : []),
+    ...DEFAULT_FALLBACK_MODELS
+  ];
+  const seen = new Set();
+  const queue = [];
+  for (const item of raw) {
+    const clean = String(item || "").trim();
+    if (!clean || seen.has(clean)) continue;
+    seen.add(clean);
+    queue.push(clean);
+  }
+  return queue;
+}
+
+function buildPayload(systemPrompt, contents, model) {
+  const generationConfig = {
+    responseMimeType: "application/json",
+    temperature: 0.2
+  };
+  if (model.startsWith("gemini-2.5-")) {
+    generationConfig.thinkingConfig = { thinkingBudget: 0 };
+  }
+  return JSON.stringify({
+    systemInstruction: {
+      parts: [{ text: systemPrompt }]
+    },
+    contents,
+    generationConfig
+  });
+}
+
+export async function askGemini(env, { prompt, history = [], stateSummary, uploadedFiles = [], timeoutMs = 15_000 }) {
   if (!env?.GEMINI_API_KEY) {
     throw new Error("Falta la variable GEMINI_API_KEY en Cloudflare.");
   }
-
-  const model = env.GEMINI_MODEL || "gemini-2.5-flash";
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
 
   const contents = [];
   const trimmedHistory = Array.isArray(history) ? history.slice(-8) : [];
@@ -110,44 +151,62 @@ export async function askGemini(env, { prompt, history = [], stateSummary, uploa
     parts: [{ text: contextBlock }]
   });
 
-  const res = await fetch(url, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-goog-api-key": env.GEMINI_API_KEY
-    },
-    body: JSON.stringify({
-      systemInstruction: {
-        parts: [{ text: SYSTEM_PROMPT }]
-      },
-      contents,
-      generationConfig: {
-        responseMimeType: "application/json",
-        temperature: 0.2
+  const modelsToTry = buildModelQueue(env);
+  let lastErrorMsg = "";
+
+  for (const model of modelsToTry) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+    let res;
+    try {
+      res = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": env.GEMINI_API_KEY
+        },
+        body: buildPayload(SYSTEM_PROMPT, contents, model),
+        signal: controller.signal
+      });
+    } catch (err) {
+      lastErrorMsg = err?.name === "AbortError" ? `${model}: timeout` : `${model}: ${err?.message || "error de red"}`;
+      continue;
+    } finally {
+      clearTimeout(timer);
+    }
+
+    const data = await res.json().catch(() => null);
+    if (!res.ok) {
+      const msg = data?.error?.message || `Error de Gemini API (${res.status})`;
+      if (FALLBACK_STATUSES.has(res.status)) {
+        lastErrorMsg = `${model}: ${msg}`;
+        continue;
       }
-    })
-  });
+      throw new Error(msg);
+    }
 
-  const data = await res.json().catch(() => null);
-  if (!res.ok) {
-    const msg = data?.error?.message || `Error de Gemini API (${res.status})`;
-    throw new Error(msg);
+    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!rawText) {
+      lastErrorMsg = `${model}: respuesta vacía`;
+      continue;
+    }
+
+    let parsed;
+    try {
+      parsed = JSON.parse(rawText);
+    } catch {
+      throw new Error("Gemini no devolvió un JSON válido.");
+    }
+
+    if (!parsed || !["question", "proposal"].includes(parsed.mode) || !parsed.reply) {
+      throw new Error("La respuesta de Gemini no cumple con el formato esperado.");
+    }
+    return { ...parsed, modelUsed: model };
   }
 
-  const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!rawText) {
-    throw new Error("Gemini devolvió una respuesta vacía.");
-  }
-
-  let parsed;
-  try {
-    parsed = JSON.parse(rawText);
-  } catch {
-    throw new Error("Gemini no devolvió un JSON válido.");
-  }
-
-  if (!parsed || !["question", "proposal"].includes(parsed.mode) || !parsed.reply) {
-    throw new Error("La respuesta de Gemini no cumple con el formato esperado.");
-  }
-  return parsed;
+  throw new Error(
+    `Los modelos de Gemini están con alta demanda temporalmente. Probá de nuevo en unos segundos.${lastErrorMsg ? ` (${lastErrorMsg})` : ""}`
+  );
 }
