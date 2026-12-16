@@ -17,5 +17,13 @@
       "/api/*"
     ]
   },
-  "previews": {}
+  "previews": {
+    "vars": {
+      "GEMINI_MODEL": "gemini-4-hydrogen",
+      "GITHUB_OWNER": "rgruiz",
+      "GITHUB_REPO": "rocio-gastaldi-2027",
+      "PREVIEW_URL": "https://develop-rocio-gastaldi.rgabrielruiz.workers.dev/",
+      "PROD_URL": "https://rocio-gastaldi.rgabrielruiz.workers.dev/"
+    }
+  }
 }
