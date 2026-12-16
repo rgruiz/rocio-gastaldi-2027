@@ -132,6 +132,50 @@ export async function commitFilesToBranch(env, { branch = "develop", message, te
   return newCommit.sha;
 }
 
+function firstLine(msg) {
+  return String(msg || "").split("\n")[0];
+}
+
+function isAutoBuildCommit(c) {
+  return firstLine(c?.commit?.message).startsWith("chore(build):");
+}
+
+export function findUndoTarget(compare, mode = "last") {
+  const commits = Array.isArray(compare?.commits) ? compare.commits : [];
+  if (!compare?.ahead_by || commits.length === 0 || !compare?.base_commit?.sha) {
+    return { alreadyUpToDate: true };
+  }
+
+  if (mode === "all") {
+    return {
+      alreadyUpToDate: false,
+      targetSha: compare.base_commit.sha,
+      undoneMessage: "todos los cambios pendientes en develop",
+      mode: "all"
+    };
+  }
+
+  for (let i = commits.length - 1; i >= 0; i--) {
+    const c = commits[i];
+    if (!isAutoBuildCommit(c)) {
+      const targetSha = c?.parents?.[0]?.sha || compare.base_commit.sha;
+      return {
+        alreadyUpToDate: false,
+        targetSha,
+        undoneMessage: firstLine(c?.commit?.message) || c.sha.slice(0, 7),
+        mode: "last"
+      };
+    }
+  }
+
+  return {
+    alreadyUpToDate: false,
+    targetSha: compare.base_commit.sha,
+    undoneMessage: firstLine(commits[commits.length - 1]?.commit?.message) || "último build",
+    mode: "last"
+  };
+}
+
 export async function getBranchStatus(env) {
   const [compare, runs] = await Promise.all([
     ghFetch(env, "/compare/main...develop"),
@@ -143,12 +187,21 @@ export async function getBranchStatus(env) {
     String(r.name || "").toLowerCase().includes("build develop")
   ) || (runs.workflow_runs || [])[0] || null;
 
+  const allCommits = Array.isArray(compare.commits) ? compare.commits : [];
+  const userCommits = allCommits.filter(c => !isAutoBuildCommit(c));
+  const lastUserRaw = userCommits[userCommits.length - 1] || allCommits[allCommits.length - 1] || null;
+
   return {
     aheadBy: compare.ahead_by || 0,
     behindBy: compare.behind_by || 0,
-    commits: (compare.commits || []).slice(-5).reverse().map(c => ({
+    userCommitsCount: userCommits.length,
+    lastUserCommit: lastUserRaw ? {
+      sha: lastUserRaw.sha.slice(0, 7),
+      message: firstLine(lastUserRaw.commit?.message)
+    } : null,
+    commits: allCommits.slice(-5).reverse().map(c => ({
       sha: c.sha.slice(0, 7),
-      message: (c.commit?.message || "").split("\n")[0],
+      message: firstLine(c.commit?.message),
       date: c.commit?.author?.date || null
     })),
     latestWorkflow: latestBuild ? {
@@ -157,6 +210,26 @@ export async function getBranchStatus(env) {
       conclusion: latestBuild.conclusion,
       updatedAt: latestBuild.updated_at
     } : null
+  };
+}
+
+export async function undoDevelopChanges(env, mode = "last") {
+  const compare = await ghFetch(env, "/compare/main...develop");
+  const plan = findUndoTarget(compare, mode);
+  if (plan.alreadyUpToDate) {
+    return { alreadyUpToDate: true };
+  }
+
+  await ghFetch(env, "/git/refs/heads/develop", {
+    method: "PATCH",
+    body: JSON.stringify({ sha: plan.targetSha, force: true })
+  });
+
+  return {
+    alreadyUpToDate: false,
+    targetSha: plan.targetSha,
+    undoneMessage: plan.undoneMessage,
+    mode: plan.mode
   };
 }
 

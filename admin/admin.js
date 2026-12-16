@@ -190,6 +190,7 @@ function renderBranchStatus(data) {
   state.statusData = data;
   const pill = el("status-pill");
   const previewLink = el("preview-link");
+  const undoBtn = el("undo-btn");
   const publishBtn = el("publish-btn");
   const commitsBox = el("commits-box");
   const commitsList = el("commits-list");
@@ -225,6 +226,7 @@ function renderBranchStatus(data) {
     previewLink.hidden = true;
   }
 
+  undoBtn.disabled = !(aheadBy > 0 && !isRunning);
   publishBtn.disabled = !(aheadBy > 0 && !isRunning && !isFailed);
 
   const commits = data.branch?.commits || [];
@@ -543,5 +545,65 @@ el("confirm-publish-btn").addEventListener("click", async () => {
     btn.textContent = origBtnText;
   }
 });
+
+// Undo develop changes modal
+el("undo-btn").addEventListener("click", () => {
+  const branch = state.statusData?.branch || {};
+  const lastMsg = branch.lastUserCommit?.message || "el último cambio";
+  const userCount = branch.userCommitsCount || 0;
+  el("undo-modal-desc").textContent =
+    `Se va a revertir "${lastMsg}" en la rama develop (la web oficial en main no se toca).`;
+  el("confirm-undo-all-btn").hidden = userCount <= 1;
+  el("undo-modal").hidden = false;
+});
+
+el("cancel-undo-btn").addEventListener("click", () => {
+  el("undo-modal").hidden = true;
+});
+
+async function runUndo(mode) {
+  const lastBtn = el("confirm-undo-last-btn");
+  const allBtn = el("confirm-undo-all-btn");
+  const activeBtn = mode === "all" ? allBtn : lastBtn;
+  const origText = activeBtn.textContent;
+  lastBtn.disabled = true;
+  allBtn.disabled = true;
+  activeBtn.textContent = "Deshaciendo…";
+
+  try {
+    const res = await fetch("/api/undo", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mode })
+    });
+    if (res.status === 401) {
+      el("undo-modal").hidden = true;
+      showLogin();
+      return;
+    }
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Error al deshacer cambios.");
+
+    el("undo-modal").hidden = true;
+    hideProposal();
+    addMessage(
+      "system",
+      data.alreadyUpToDate
+        ? "La preview ya estaba igual que producción."
+        : `Se revirtió "${data.undoneMessage}" en develop. En unos segundos la preview vuelve al estado anterior.`
+    );
+    await refreshStatus();
+  } catch (err) {
+    el("undo-modal").hidden = true;
+    addMessage("error", err.message);
+  } finally {
+    lastBtn.disabled = false;
+    allBtn.disabled = false;
+    activeBtn.textContent = origText;
+  }
+}
+
+el("confirm-undo-last-btn").addEventListener("click", () => runUndo("last"));
+el("confirm-undo-all-btn").addEventListener("click", () => runUndo("all"));
 
 init();

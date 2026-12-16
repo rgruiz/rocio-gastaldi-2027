@@ -14,6 +14,7 @@ import {
 import { applyOperations, normalizeSlug } from "../functions/_shared/apply-ops.js";
 import { resolvePreviewUrl, sanitizeImageName } from "../functions/_shared/http.js";
 import { askGemini } from "../functions/_shared/gemini.js";
+import { findUndoTarget } from "../functions/_shared/github.js";
 import worker from "../worker.js";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
@@ -221,6 +222,12 @@ test("worker: routes /api/* and delegates static requests to ASSETS", async () =
   );
   assert.equal(methodErrRes.status, 405);
 
+  const undoMethodErr = await worker.fetch(
+    new Request("https://example.com/api/undo", { method: "GET" }),
+    { ASSETS: mockAssets }
+  );
+  assert.equal(undoMethodErr.status, 405);
+
   const assetRes = await worker.fetch(new Request("https://example.com/index.html"), { ASSETS: mockAssets });
   assert.equal(assetRes.status, 200);
   assert.equal(await assetRes.text(), "ASSET:/index.html");
@@ -291,6 +298,50 @@ test("gemini: falls back on 503/524/timeout and fails immediately on 403", async
   } finally {
     globalThis.fetch = origFetch;
   }
+});
+
+test("github: findUndoTarget skips chore(build) commits and supports mode=all", () => {
+  assert.deepEqual(findUndoTarget({ ahead_by: 0, base_commit: { sha: "main000" }, commits: [] }), {
+    alreadyUpToDate: true
+  });
+
+  const singleEditCompare = {
+    ahead_by: 2,
+    base_commit: { sha: "main000" },
+    commits: [
+      { sha: "edit001", parents: [{ sha: "main000" }], commit: { message: "Agregar Trueno" } },
+      { sha: "bui0001", parents: [{ sha: "edit001" }], commit: { message: "chore(build): regenerar sitio" } }
+    ]
+  };
+  assert.deepEqual(findUndoTarget(singleEditCompare, "last"), {
+    alreadyUpToDate: false,
+    targetSha: "main000",
+    undoneMessage: "Agregar Trueno",
+    mode: "last"
+  });
+
+  const twoEditsCompare = {
+    ahead_by: 4,
+    base_commit: { sha: "main000" },
+    commits: [
+      { sha: "edit001", parents: [{ sha: "main000" }], commit: { message: "Agregar Trueno" } },
+      { sha: "bui0001", parents: [{ sha: "edit001" }], commit: { message: "chore(build): regenerar sitio" } },
+      { sha: "edit002", parents: [{ sha: "bui0001" }], commit: { message: "Mover Dillom al #01" } },
+      { sha: "bui0002", parents: [{ sha: "edit002" }], commit: { message: "chore(build): regenerar sitio" } }
+    ]
+  };
+  assert.deepEqual(findUndoTarget(twoEditsCompare, "last"), {
+    alreadyUpToDate: false,
+    targetSha: "bui0001",
+    undoneMessage: "Mover Dillom al #01",
+    mode: "last"
+  });
+  assert.deepEqual(findUndoTarget(twoEditsCompare, "all"), {
+    alreadyUpToDate: false,
+    targetSha: "main000",
+    undoneMessage: "todos los cambios pendientes en develop",
+    mode: "all"
+  });
 });
 
 test("syntax check on all functions/, admin/, and worker.js files", () => {

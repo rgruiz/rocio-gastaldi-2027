@@ -36,6 +36,7 @@
     <div class="admin-actions">
       <span id="status-pill" class="status-pill">Cargando...</span>
       <a id="preview-link" class="btn" target="_blank" rel="noopener noreferrer" hidden>Ver Preview ↗</a>
+      <button id="undo-btn" class="btn" type="button" disabled>Deshacer</button>
       <button id="publish-btn" class="btn btn--primary" type="button" disabled>Publicar en el sitio</button>
       <button id="logout-btn" class="btn btn--ghost" type="button">Salir</button>
     </div>
@@ -115,6 +116,18 @@
     <div class="modal-actions">
       <button id="confirm-publish-btn" type="button" class="btn btn--primary">Sí, publicar ahora</button>
       <button id="cancel-publish-btn" type="button" class="btn">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div id="undo-modal" class="modal-backdrop" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="undo-modal-title">
+    <h2 id="undo-modal-title">¿Deshacer cambios en preview?</h2>
+    <p id="undo-modal-desc" class="modal-desc"></p>
+    <div class="modal-actions">
+      <button id="confirm-undo-all-btn" type="button" class="btn" hidden>Descartar todos</button>
+      <button id="confirm-undo-last-btn" type="button" class="btn btn--primary">Deshacer último cambio</button>
+      <button id="cancel-undo-btn" type="button" class="btn">Cancelar</button>
     </div>
   </div>
 </div>
