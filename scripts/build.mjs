@@ -685,12 +685,17 @@ ${pager}
 </html>`;
 }
 
-function buildSubprojectHtml(site, sub, musicProjects) {
-  const parentIdx = musicProjects.findIndex(p => p.slug === sub.parentSlug);
+function buildSubprojectHtml(site, sub, projects, allSubprojects = []) {
+  let categoryList = projects.music || [];
+  let parentIdx = categoryList.findIndex(p => p.slug === sub.parentSlug);
+  if (parentIdx === -1) {
+    categoryList = projects.advertising || [];
+    parentIdx = categoryList.findIndex(p => p.slug === sub.parentSlug);
+  }
   if (parentIdx === -1) {
     throw new Error(`Subproject "${sub.slug}" references unknown parentSlug "${sub.parentSlug}"`);
   }
-  const parentProj = musicProjects[parentIdx];
+  const parentProj = categoryList[parentIdx];
   const parentNum = pad2(parentIdx + 1);
   const parentName = sub.parentName || parentProj.name;
 
@@ -733,9 +738,22 @@ function buildSubprojectHtml(site, sub, musicProjects) {
   const headCls = sub.compactHead ? "subproject-head subproject-head--compact" : "subproject-head";
   const gridCls = sub.gridClass || "g editorial-grid";
 
+  let nextLink = sub.nextLink;
+  if (!nextLink || !nextLink.href) {
+    const siblings = (allSubprojects || []).filter(s => s.parentSlug === sub.parentSlug);
+    const mySibIdx = siblings.findIndex(s => s.slug === sub.slug);
+    if (mySibIdx !== -1 && mySibIdx + 1 < siblings.length) {
+      const nextSib = siblings[mySibIdx + 1];
+      nextLink = { href: `${nextSib.slug}.html`, label: nextSib.title };
+    } else {
+      const nextProj = categoryList[(parentIdx + 1) % categoryList.length];
+      nextLink = { href: `${nextProj.slug}.html`, label: nextProj.name, projectSlug: nextProj.slug };
+    }
+  }
+
   let nextNum = null;
-  if (sub.nextLink.projectSlug) {
-    const targetIdx = musicProjects.findIndex(p => p.slug === sub.nextLink.projectSlug);
+  if (nextLink.projectSlug) {
+    const targetIdx = categoryList.findIndex(p => p.slug === nextLink.projectSlug);
     if (targetIdx !== -1) nextNum = pad2(targetIdx + 1);
   }
 
@@ -743,8 +761,8 @@ function buildSubprojectHtml(site, sub, musicProjects) {
     prevHref: `${parentProj.slug}.html`,
     prevText: sub.backLabel || `Back to ${parentName}`,
     prevNum: null,
-    nextHref: sub.nextLink.href,
-    nextText: sub.nextLink.label,
+    nextHref: nextLink.href,
+    nextText: nextLink.label,
     nextNum,
     size: sub.pagerSize || null
   });
@@ -852,6 +870,9 @@ function buildSitemapXml(site, projects, subprojects) {
 
   projects.advertising.forEach(p => {
     urls.push({ loc: `${site.domain}/${p.slug}.html`, priority: p.priority || "0.7" });
+    for (const sub of subByParent.get(p.slug) || []) {
+      urls.push({ loc: `${site.domain}/${sub.slug}.html`, priority: sub.priority || "0.8" });
+    }
   });
 
   const entries = urls
@@ -879,7 +900,7 @@ function main() {
     outputs.set(`${p.slug}.html`, buildProjectHtml(site, p, i, projects.advertising));
   });
   subprojects.forEach(s => {
-    outputs.set(`${s.slug}.html`, buildSubprojectHtml(site, s, projects.music));
+    outputs.set(`${s.slug}.html`, buildSubprojectHtml(site, s, projects, subprojects));
   });
 
   outputs.set("css/projects.css", buildProjectsCss(projects));

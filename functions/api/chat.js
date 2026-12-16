@@ -12,12 +12,32 @@ function buildStateSummary(state) {
     title: p.title || null,
     role: p.role,
     year: p.year,
-    layout: p.layout
+    layout: p.layout,
+    ...(p.layout === "sections" && Array.isArray(p.sections)
+      ? {
+          sections: p.sections.map((s, idx) => ({
+            index: idx + 1,
+            meta: s.meta,
+            title: s.title,
+            type: s.type,
+            moreLink: s.moreLink?.href || null
+          }))
+        }
+      : {})
   }));
 
   return {
     music: mapList(state.projects.music),
     advertising: mapList(state.projects.advertising),
+    subprojects: (state.subprojects || []).map((s) => ({
+      slug: s.slug,
+      parentSlug: s.parentSlug,
+      parentName: s.parentName,
+      title: s.title,
+      role: s.role,
+      year: s.year,
+      itemsCount: (s.items || []).length
+    })),
     selectedProjects: state.site.home.selectedProjects.map((s, i) => ({
       index: i + 1,
       title: s.title,

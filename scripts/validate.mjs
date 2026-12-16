@@ -35,7 +35,7 @@ if (site && projects && subprojects) {
   }
 
   const allSlugs = new Set(["index", "work", "about", "contact"]);
-  const musicSlugs = new Set();
+  const projectSlugs = new Set();
 
   for (const [cat, list] of [["music", projects.music || []], ["advertising", projects.advertising || []]]) {
     for (const p of list) {
@@ -45,7 +45,7 @@ if (site && projects && subprojects) {
         err(`Duplicate slug "${p.slug}"`);
       } else {
         allSlugs.add(p.slug);
-        if (cat === "music") musicSlugs.add(p.slug);
+        projectSlugs.add(p.slug);
       }
       if (!p.name) err(`projects.json (${cat}/${p.slug}): missing 'name'`);
       if (!p.role) err(`projects.json (${cat}/${p.slug}): missing 'role'`);
@@ -59,8 +59,23 @@ if (site && projects && subprojects) {
       if (p.layout === "grid" && (!Array.isArray(p.items) || p.items.length === 0)) {
         err(`projects.json (${cat}/${p.slug}): layout 'grid' requires non-empty items[]`);
       }
-      if (p.layout === "sections" && (!Array.isArray(p.sections) || p.sections.length === 0)) {
-        err(`projects.json (${cat}/${p.slug}): layout 'sections' requires non-empty sections[]`);
+      if (p.layout === "sections") {
+        if (!Array.isArray(p.sections) || p.sections.length === 0) {
+          err(`projects.json (${cat}/${p.slug}): layout 'sections' requires non-empty sections[]`);
+        } else {
+          p.sections.forEach((sec, idx) => {
+            if (!sec || !String(sec.title || "").trim()) {
+              err(`projects.json (${cat}/${p.slug}): section #${idx + 1} requires 'title'`);
+            }
+            if (!["video", "grid"].includes(sec?.type)) {
+              err(`projects.json (${cat}/${p.slug}): section #${idx + 1} has invalid type "${sec?.type}"`);
+            } else if (sec.type === "video" && (!sec.video || !sec.video.src)) {
+              err(`projects.json (${cat}/${p.slug}): section #${idx + 1} type 'video' requires video.src`);
+            } else if (sec.type === "grid" && (!Array.isArray(sec.items) || sec.items.length === 0)) {
+              err(`projects.json (${cat}/${p.slug}): section #${idx + 1} type 'grid' requires non-empty items[]`);
+            }
+          });
+        }
       }
     }
   }
@@ -73,7 +88,7 @@ if (site && projects && subprojects) {
     } else {
       allSlugs.add(s.slug);
     }
-    if (!musicSlugs.has(s.parentSlug)) {
+    if (!projectSlugs.has(s.parentSlug)) {
       err(`subprojects.json (${s.slug}): unknown parentSlug "${s.parentSlug}"`);
     }
     if (!Array.isArray(s.items) || s.items.length === 0) {

@@ -10,7 +10,17 @@ function summarizeProject(p, index) {
     title: p.title || null,
     role: p.role,
     year: p.year,
-    layout: p.layout
+    layout: p.layout,
+    ...(p.layout === "sections" && Array.isArray(p.sections)
+      ? {
+          sections: p.sections.map((s, i) => ({
+            num: String(i + 1).padStart(2, "0"),
+            title: s.title,
+            type: s.type,
+            moreLink: s.moreLink?.href || null
+          }))
+        }
+      : {})
   };
 }
 
@@ -36,6 +46,15 @@ export async function onRequestGet({ request, env }) {
           role: item.href,
           year: "",
           layout: "home"
+        })),
+        subprojects: (state.subprojects || []).map((s, i) => ({
+          num: String(i + 1).padStart(2, "0"),
+          slug: s.slug,
+          name: s.parentName || s.parentSlug,
+          title: s.title,
+          role: `${s.role} · ${s.slug}.html`,
+          year: s.year,
+          layout: "subproject"
         }))
       },
       about: state.site.about,

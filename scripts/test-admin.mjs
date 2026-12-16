@@ -299,6 +299,168 @@ test("applyOperations: delete_selected_project removes item, updates slots, and 
   );
 });
 
+test("applyOperations: convert_to_sections converts emilia video to #01 and appends #02 grid", () => {
+  const state = loadCurrentState();
+  const res = applyOperations(state, [
+    {
+      op: "convert_to_sections",
+      slug: "emilia",
+      roleOnly: "creative direction",
+      firstSectionTitle: "La Original",
+      sections: [
+        {
+          title: "Estadio Vélez",
+          role: "live show",
+          year: "2026",
+          type: "grid",
+          items: [{ type: "image", src: "assets/img/emilia-live-1.jpg", alt: "Emilia live" }]
+        }
+      ]
+    }
+  ]);
+  const emilia = res.projects.music.find((p) => p.slug === "emilia");
+  assert.equal(emilia.layout, "sections");
+  assert.equal(emilia.roleOnly, "creative direction");
+  assert.equal(emilia.video, undefined);
+  assert.equal(emilia.sections.length, 2);
+  assert.equal(emilia.sections[0].title, "La Original");
+  assert.equal(emilia.sections[0].type, "video");
+  assert.match(emilia.sections[0].meta, /^#01 /);
+  assert.equal(emilia.sections[0].sectionClass, "project-section");
+  assert.equal(emilia.sections[1].meta, "#02 live show — 2026");
+  assert.equal(emilia.sections[1].type, "grid");
+  assert.equal(emilia.sections[1].sectionClass, undefined);
+});
+
+test("applyOperations: add_section, update_section, reorder_sections, delete_section", () => {
+  const state = loadCurrentState();
+  // Auto-converts simple project + adds #03 to existing sections project
+  const res1 = applyOperations(state, [
+    {
+      op: "add_section",
+      slug: "lali",
+      section: {
+        title: "Estadio Vélez",
+        role: "live show",
+        year: "2026",
+        type: "video",
+        video: { src: "https://vimeo.com/777888", title: "Lali — Vélez" }
+      }
+    },
+    {
+      op: "add_section",
+      slug: "taichu",
+      section: {
+        title: "Bonus Track",
+        role: "music video",
+        year: "2026",
+        type: "grid",
+        items: [{ type: "image", src: "assets/img/taichu-bonus.jpg", alt: "Taichu bonus" }]
+      }
+    },
+    {
+      op: "update_section",
+      slug: "taichu",
+      index: 3,
+      patch: { title: "Bonus Live" },
+      appendItems: [{ type: "image", src: "assets/img/taichu-bonus-2.jpg", alt: "Taichu bonus 2" }]
+    },
+    {
+      op: "reorder_sections",
+      slug: "taichu",
+      from: 3,
+      to: 1
+    }
+  ]);
+
+  const lali = res1.projects.music.find((p) => p.slug === "lali");
+  assert.equal(lali.layout, "sections");
+  assert.equal(lali.sections.length, 2);
+  assert.equal(lali.sections[1].meta, "#02 live show — 2026");
+
+  const taichu = res1.projects.music.find((p) => p.slug === "taichu");
+  assert.equal(taichu.sections.length, 3);
+  assert.equal(taichu.sections[0].title, "Bonus Live");
+  assert.equal(taichu.sections[0].meta, "#01 music video — 2026");
+  assert.equal(taichu.sections[0].items.length, 2);
+  assert.equal(taichu.sections[1].meta, "#02 creative direction — 2026");
+  assert.equal(taichu.sections[1].moreLink.href, "whats-next.html");
+
+  // Guard prevents deleting section linked to whats-next without confirmation
+  assert.throws(
+    () => applyOperations(res1, [{ op: "delete_section", slug: "taichu", index: 2 }]),
+    /whats-next/
+  );
+
+  // Deleting Baby katana section (now index 3) succeeds and updates meta
+  const res2 = applyOperations(res1, [{ op: "delete_section", slug: "taichu", index: 3 }]);
+  assert.equal(res2.projects.music.find((p) => p.slug === "taichu").sections.length, 2);
+
+  // Guard prevents deleting last remaining section
+  const resOneLeft = applyOperations(res2, [
+    { op: "delete_section", slug: "taichu", index: 2, deleteLinkedSubproject: true }
+  ]);
+  assert.equal(resOneLeft.subprojects.some((s) => s.slug === "whats-next"), false);
+  assert.throws(
+    () => applyOperations(resOneLeft, [{ op: "delete_section", slug: "taichu", index: 1 }]),
+    /al menos 1/
+  );
+});
+
+test("applyOperations: add_subproject, update_subproject, delete_subproject", () => {
+  const state = loadCurrentState();
+  const res1 = applyOperations(state, [
+    {
+      op: "convert_to_sections",
+      slug: "emilia",
+      firstSectionTitle: "La Original",
+      sections: [
+        {
+          title: "Estadio Vélez",
+          role: "live show",
+          year: "2026",
+          type: "grid",
+          items: [{ type: "image", src: "assets/img/emilia-velez-preview.jpg", alt: "Emilia Vélez" }]
+        }
+      ]
+    },
+    {
+      op: "add_subproject",
+      parentSlug: "emilia",
+      sectionIndex: 2,
+      subproject: {
+        slug: "emilia-velez",
+        title: "Estadio Vélez",
+        role: "live show",
+        year: "2026",
+        items: [{ type: "image", src: "assets/img/emilia-velez-1.jpg", alt: "Emilia Vélez 1" }]
+      }
+    },
+    {
+      op: "update_subproject",
+      slug: "vina-del-mar",
+      patch: { title: "Viña del Mar (Extended)" },
+      appendItems: [{ type: "image", src: "assets/img/vina-extra.jpg", alt: "Viña extra" }]
+    }
+  ]);
+
+  const emilia = res1.projects.music.find((p) => p.slug === "emilia");
+  assert.equal(emilia.sections[1].moreLink.href, "emilia-velez.html");
+  const newSub = res1.subprojects.find((s) => s.slug === "emilia-velez");
+  assert.ok(newSub);
+  assert.equal(newSub.parentName, "Emilia");
+  assert.equal(newSub.nextLink.href, "angela.html");
+
+  const vina = res1.subprojects.find((s) => s.slug === "vina-del-mar");
+  assert.equal(vina.title, "Viña del Mar (Extended)");
+  assert.equal(vina.items.length, 11);
+
+  // delete_subproject removes page and cleans moreLink on parent
+  const res2 = applyOperations(res1, [{ op: "delete_subproject", slug: "emilia-velez" }]);
+  assert.equal(res2.subprojects.some((s) => s.slug === "emilia-velez"), false);
+  assert.equal(res2.projects.music.find((p) => p.slug === "emilia").sections[1].moreLink, undefined);
+});
+
 test("worker: routes /api/* and delegates static requests to ASSETS", async () => {
   const mockAssets = {
     async fetch(req) {
