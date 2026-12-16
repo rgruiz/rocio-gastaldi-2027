@@ -1,5 +1,5 @@
 const state = {
-  catalog: { music: [], advertising: [] },
+  catalog: { music: [], advertising: [], selected: [], subprojects: [] },
   activeCategory: "music",
   history: [],
   attachments: [], // { name, base64, dataUrl, width, height }
@@ -174,12 +174,29 @@ function renderCatalog() {
     name.textContent = item.title ? `${item.name} — ${item.title}` : item.name;
     const meta = document.createElement("div");
     meta.className = "catalog-meta";
-    meta.textContent = `${item.role} · ${item.layout}`;
+    meta.textContent = item.layout === "home"
+      ? item.slug
+      : item.layout === "subproject"
+        ? item.role
+        : `${item.role} · ${item.layout}`;
     info.append(name, meta);
+
+    if (Array.isArray(item.sections) && item.sections.length > 0) {
+      const secList = document.createElement("ul");
+      secList.className = "catalog-sections";
+      for (const sec of item.sections) {
+        const secLi = document.createElement("li");
+        secLi.textContent = sec.moreLink
+          ? `#${sec.num} ${sec.title} · ${sec.type} → ${sec.moreLink}`
+          : `#${sec.num} ${sec.title} · ${sec.type}`;
+        secList.appendChild(secLi);
+      }
+      info.appendChild(secList);
+    }
 
     const year = document.createElement("span");
     year.className = "mono muted";
-    year.textContent = item.year;
+    year.textContent = item.year || "";
 
     li.append(num, info, year);
     list.appendChild(li);
