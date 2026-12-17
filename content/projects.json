@@ -411,8 +411,12 @@
       "role": "music video",
       "year": "2023",
       "titleEm": 6,
-      "hoverImage": null,
-      "workPreview": null,
+      "hoverImage": {
+        "src": "assets/img/ella-tiene-2---800px.png"
+      },
+      "workPreview": {
+        "src": "assets/img/ella-tiene-2---800px.png"
+      },
       "seo": {
         "title": "Nathy Peluso — Ella Tiene (Music Video) | Rocío Gastaldi",
         "description": "Music video direction by Buenos Aires audiovisual director Rocío Gastaldi for \"Ella tiene\" by Nathy Peluso (2023) — film portfolio.",
