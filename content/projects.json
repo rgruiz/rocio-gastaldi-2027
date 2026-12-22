@@ -401,8 +401,50 @@
         "genre": "Live show",
         "schemaName": "Saramalacara — Estadio Obras"
       },
-      "layout": "placeholder",
-      "placeholderText": "Estadio Obras — content coming soon"
+      "layout": "grid",
+      "gridClass": "editorial-grid editorial-grid--spacious",
+      "items": [
+        {
+          "type": "image",
+          "src": "assets/img/18122026--dsc1898-2.jpg",
+          "alt": "Saramalacara — Estadio Obras live show"
+        },
+        {
+          "type": "image",
+          "src": "assets/img/18122026--dsc2457.jpg",
+          "alt": "Saramalacara — Estadio Obras live show"
+        },
+        {
+          "type": "image",
+          "src": "assets/img/18122026--dsc2011.jpg",
+          "alt": "Saramalacara — Estadio Obras live show"
+        },
+        {
+          "type": "image",
+          "src": "assets/img/18122026--dsc2053.jpg",
+          "alt": "Saramalacara — Estadio Obras live show"
+        },
+        {
+          "type": "image",
+          "src": "assets/img/18122026--dsc2122.jpg",
+          "alt": "Saramalacara — Estadio Obras live show"
+        },
+        {
+          "type": "image",
+          "src": "assets/img/18122026--dsc2476.jpg",
+          "alt": "Saramalacara — Estadio Obras live show"
+        },
+        {
+          "type": "image",
+          "src": "assets/img/18122026--dsc2586.jpg",
+          "alt": "Saramalacara — Estadio Obras live show"
+        },
+        {
+          "type": "image",
+          "src": "assets/img/18122026--dsc18511.jpg",
+          "alt": "Saramalacara — Estadio Obras live show"
+        }
+      ]
     },
     {
       "slug": "nathy",
@@ -411,8 +453,12 @@
       "role": "music video",
       "year": "2023",
       "titleEm": 6,
-      "hoverImage": null,
-      "workPreview": null,
+      "hoverImage": {
+        "src": "assets/img/ella-tiene-2---800px.png"
+      },
+      "workPreview": {
+        "src": "assets/img/ella-tiene-2---800px.png"
+      },
       "seo": {
         "title": "Nathy Peluso — Ella Tiene (Music Video) | Rocío Gastaldi",
         "description": "Music video direction by Buenos Aires audiovisual director Rocío Gastaldi for \"Ella tiene\" by Nathy Peluso (2023) — film portfolio.",
