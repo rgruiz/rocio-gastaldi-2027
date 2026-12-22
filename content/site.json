@@ -22,43 +22,43 @@
     },
     "selectedProjects": [
       {
-        "href": "lali.html",
-        "title": "Lali",
-        "subtitle": "Music video",
-        "image": "assets/img/webp/lali-thermal.webp",
-        "imageClass": "ar-16-9",
-        "sizes": "(max-width: 680px) 85vw, 63vw",
-        "alt": "Lali — Disciplina, thermal-camera still",
-        "wrapperClass": "m-left-wide gc-1-8"
-      },
-      {
         "href": "saramalacara.html",
         "title": "Saramalacara",
         "subtitle": "Live show",
         "image": "assets/img/18122026--dsc2476.jpg",
-        "imageClass": "ar-4-5",
-        "sizes": "(max-width: 680px) 70vw, 31vw",
+        "imageClass": "ar-16-9",
+        "sizes": "(max-width: 680px) 85vw, 63vw",
         "alt": "Saramalacara — Live show",
-        "wrapperClass": "t-stagger-lg m-right gc-9-4 mt-120"
-      },
-      {
-        "href": "#",
-        "title": "Dillom",
-        "subtitle": "Creative direction",
-        "image": "assets/img/webp/dillom-pink-desat.webp",
-        "imageClass": "ar-4-5 pos-50-30",
-        "sizes": "(max-width: 680px) 70vw, 31vw",
-        "alt": "Dillom in a ruffled shirt, magenta duotone",
-        "wrapperClass": "m-left gc-1-4"
+        "wrapperClass": "m-left-wide gc-1-8"
       },
       {
         "href": "taichu.html",
         "title": "Taichu",
         "subtitle": "Creative direction",
         "image": "assets/img/webp/taichu-whatsnext-hair.webp",
-        "imageClass": "ar-16-9 pos-45-50",
-        "sizes": "(max-width: 680px) 85vw, 63vw",
+        "imageClass": "ar-4-5 pos-45-50",
+        "sizes": "(max-width: 680px) 70vw, 31vw",
         "alt": "Taichu, What's Next? — hair in motion",
+        "wrapperClass": "t-stagger-lg m-right gc-9-4 mt-120"
+      },
+      {
+        "href": "lali.html",
+        "title": "Lali",
+        "subtitle": "Music video",
+        "image": "assets/img/webp/lali-thermal.webp",
+        "imageClass": "ar-4-5",
+        "sizes": "(max-width: 680px) 70vw, 31vw",
+        "alt": "Lali — Disciplina, thermal-camera still",
+        "wrapperClass": "m-left gc-1-4"
+      },
+      {
+        "href": "#",
+        "title": "Dillom",
+        "subtitle": "Creative direction",
+        "image": "assets/img/webp/dillom-pink-desat.webp",
+        "imageClass": "ar-16-9 pos-50-30",
+        "sizes": "(max-width: 680px) 85vw, 63vw",
+        "alt": "Dillom in a ruffled shirt, magenta duotone",
         "wrapperClass": "t-stagger-sm m-right-wide gc-5-8 mt-72"
       },
       {
