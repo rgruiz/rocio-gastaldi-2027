@@ -33,10 +33,10 @@
       "year": "2024",
       "titleEm": 6.4,
       "hoverImage": {
-        "src": "assets/img/webp/maria-becerra.webp"
+        "src": "assets/img/maria-becerra-sg.jpg"
       },
       "workPreview": {
-        "src": "assets/img/webp/maria-becerra.webp"
+        "src": "assets/img/maria-becerra-sg.jpg"
       },
       "seo": {
         "title": "María Becerra — Susana Giménez Live | Rocío Gastaldi",
@@ -768,10 +768,10 @@
       "year": "2023",
       "titleEm": 7.5,
       "hoverImage": {
-        "src": "assets/img/webp/emma-yo-soy-la-disco-600w.webp"
+        "src": "assets/img/portada-emma-horvilleur-ysld.jpg"
       },
       "workPreview": {
-        "src": "assets/img/webp/emma-yo-soy-la-disco.webp"
+        "src": "assets/img/portada-emma-horvilleur-ysld.jpg"
       },
       "seo": {
         "title": "Emma Horvilleur — Yo Soy la Disco | Rocío Gastaldi",
@@ -933,8 +933,12 @@
       "role": "music video",
       "year": "2021",
       "titleEm": 6,
-      "hoverImage": null,
-      "workPreview": null,
+      "hoverImage": {
+        "src": "assets/img/ecko-x-cassu---cama-vacia.jpg"
+      },
+      "workPreview": {
+        "src": "assets/img/ecko-x-cassu---cama-vacia.jpg"
+      },
       "seo": {
         "title": "Ecko x Cazzu — Cama Vacía (Music Video) | Rocío Gastaldi",
         "description": "Music video direction by Buenos Aires audiovisual and creative director Rocío Gastaldi for \"Cama vacía\" by Ecko x Cazzu (2021).",

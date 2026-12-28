@@ -284,6 +284,8 @@
 .wk:has(.wr[data-i="18"]:focus-visible) .pvf img[data-i="18"] { opacity: 1; }
 .wk:has(.wr[data-i="18"]:hover) .pvc span[data-i="18"],
 .wk:has(.wr[data-i="18"]:focus-visible) .pvc span[data-i="18"] { display: contents; }
+.wk:has(.wr[data-i="19"]:hover) .pvf img[data-i="19"],
+.wk:has(.wr[data-i="19"]:focus-visible) .pvf img[data-i="19"] { opacity: 1; }
 .wk:has(.wr[data-i="19"]:hover) .pvc span[data-i="19"],
 .wk:has(.wr[data-i="19"]:focus-visible) .pvc span[data-i="19"] { display: contents; }
 /* END GENERATED:work-previews */
