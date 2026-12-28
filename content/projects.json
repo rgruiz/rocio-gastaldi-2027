@@ -933,8 +933,12 @@
       "role": "music video",
       "year": "2021",
       "titleEm": 6,
-      "hoverImage": null,
-      "workPreview": null,
+      "hoverImage": {
+        "src": "assets/img/ecko-x-cassu---cama-vacia.jpg"
+      },
+      "workPreview": {
+        "src": "assets/img/ecko-x-cassu---cama-vacia.jpg"
+      },
       "seo": {
         "title": "Ecko x Cazzu — Cama Vacía (Music Video) | Rocío Gastaldi",
         "description": "Music video direction by Buenos Aires audiovisual and creative director Rocío Gastaldi for \"Cama vacía\" by Ecko x Cazzu (2021).",
