@@ -393,8 +393,12 @@
       "role": "live show",
       "year": "2026",
       "titleEm": 6,
-      "hoverImage": null,
-      "workPreview": null,
+      "hoverImage": {
+        "src": "assets/img/18122026--dsc2476.jpg"
+      },
+      "workPreview": {
+        "src": "assets/img/18122026--dsc2476.jpg"
+      },
       "seo": {
         "title": "Saramalacara — Estadio Obras (Live Show) | Rocío Gastaldi",
         "description": "Live show creative and stage direction by Buenos Aires director Rocío Gastaldi for Saramalacara at Estadio Obras (2026).",
