@@ -238,6 +238,8 @@
 .wk:has(.wr[data-i="05"]:focus-visible) .pvf img[data-i="05"] { opacity: 1; }
 .wk:has(.wr[data-i="05"]:hover) .pvc span[data-i="05"],
 .wk:has(.wr[data-i="05"]:focus-visible) .pvc span[data-i="05"] { display: contents; }
+.wk:has(.wr[data-i="06"]:hover) .pvf img[data-i="06"],
+.wk:has(.wr[data-i="06"]:focus-visible) .pvf img[data-i="06"] { opacity: 1; }
 .wk:has(.wr[data-i="06"]:hover) .pvc span[data-i="06"],
 .wk:has(.wr[data-i="06"]:focus-visible) .pvc span[data-i="06"] { display: contents; }
 .wk:has(.wr[data-i="07"]:hover) .pvf img[data-i="07"],
