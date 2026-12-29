@@ -398,6 +398,20 @@ body {
   display: block;
 }
 
+.att-badge {
+  width: 34px;
+  height: 34px;
+  background: #000;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
 .att-remove {
   border: 0;
   background: none;

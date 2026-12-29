@@ -2,6 +2,7 @@ import * as auth from "./functions/api/auth.js";
 import * as status from "./functions/api/status.js";
 import * as chat from "./functions/api/chat.js";
 import * as apply from "./functions/api/apply.js";
+import * as upload from "./functions/api/upload.js";
 import * as publish from "./functions/api/publish.js";
 import * as undo from "./functions/api/undo.js";
 import { json } from "./functions/_shared/http.js";
@@ -11,6 +12,7 @@ const API_ROUTES = {
   "/api/status": status,
   "/api/chat": chat,
   "/api/apply": apply,
+  "/api/upload": upload,
   "/api/publish": publish,
   "/api/undo": undo
 };

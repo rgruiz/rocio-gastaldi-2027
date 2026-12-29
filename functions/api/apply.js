@@ -20,6 +20,7 @@ export async function onRequestPost({ request, env }) {
   const operations = body.operations;
   const commitMessage = String(body.commitMessage || "Actualizar contenido desde panel admin").trim();
   const images = Array.isArray(body.images) ? body.images : [];
+  const preUploadedBlobs = Array.isArray(body.preUploadedBlobs) ? body.preUploadedBlobs : [];
 
   try {
     const state = await readContentState(env, "develop");
@@ -41,13 +42,14 @@ export async function onRequestPost({ request, env }) {
       if (!img || !img.name || !img.base64) continue;
       const safeName = sanitizeImageName(img.name);
       const cleanBase64 = String(img.base64).replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, "");
+      const dir = img.dir === "posters" ? "assets/img/posters" : "assets/img";
       binaryFiles.push({
-        path: `assets/img/${safeName}`,
+        path: `${dir}/${safeName}`,
         base64: cleanBase64
       });
     }
 
-    if (textFiles.length === 0 && binaryFiles.length === 0) {
+    if (textFiles.length === 0 && binaryFiles.length === 0 && preUploadedBlobs.length === 0) {
       return json({ error: "No hubo cambios efectivos para guardar." }, 400);
     }
 
@@ -55,7 +57,8 @@ export async function onRequestPost({ request, env }) {
       branch: "develop",
       message: commitMessage,
       textFiles,
-      binaryFiles
+      binaryFiles,
+      preUploadedBlobs
     });
 
     return json({

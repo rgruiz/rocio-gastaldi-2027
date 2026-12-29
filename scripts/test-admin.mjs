@@ -12,7 +12,7 @@ import {
   clearSessionCookie
 } from "../functions/_shared/auth.js";
 import { applyOperations, normalizeSlug } from "../functions/_shared/apply-ops.js";
-import { resolvePreviewUrl, sanitizeImageName } from "../functions/_shared/http.js";
+import { resolvePreviewUrl, sanitizeImageName, sanitizeVideoName } from "../functions/_shared/http.js";
 import { askGemini } from "../functions/_shared/gemini.js";
 import { findUndoTarget, groupPendingChanges } from "../functions/_shared/github.js";
 import worker from "../worker.js";
@@ -491,6 +491,83 @@ test("applyOperations: hoverImage and workPreview default to null and can be cle
   const lali = res.projects.music.find((p) => p.slug === "lali");
   assert.equal(lali.hoverImage, null);
   assert.equal(lali.workPreview, null);
+});
+
+test("http: sanitizeVideoName normalizes accents and forces .mp4", () => {
+  assert.equal(sanitizeVideoName("Mi Loop — Árbol 01.MOV"), "mi-loop-arbol-01.mp4");
+  assert.equal(sanitizeVideoName("render_final.mp4"), "render-final.mp4");
+  assert.equal(sanitizeVideoName("!!!"), "video.mp4");
+});
+
+test("applyOperations: supports videoLoop items and rejects videoLoop without src", () => {
+  const state = loadCurrentState();
+  const res = applyOperations(state, [
+    {
+      op: "add_project",
+      category: "music",
+      project: {
+        slug: "loop-test",
+        name: "Loop Test",
+        role: "creative direction",
+        year: "2026",
+        layout: "grid",
+        items: [
+          {
+            type: "videoLoop",
+            src: "assets/video/loop-test.mp4",
+            poster: "assets/img/posters/loop-test.jpg",
+            ariaLabel: "Loop de prueba"
+          }
+        ]
+      }
+    },
+    {
+      op: "update_subproject",
+      slug: "vina-del-mar",
+      appendItems: [
+        {
+          type: "videoLoop",
+          src: "assets/video/vina-extra.mp4",
+          poster: "assets/img/posters/vina-extra.jpg",
+          ariaLabel: "Extra loop"
+        }
+      ]
+    }
+  ]);
+  const created = res.projects.music.find((p) => p.slug === "loop-test");
+  assert.equal(created.items[0].type, "videoLoop");
+  assert.equal(created.items[0].src, "assets/video/loop-test.mp4");
+
+  assert.throws(
+    () => applyOperations(state, [
+      {
+        op: "update_subproject",
+        slug: "vina-del-mar",
+        appendItems: [{ type: "videoLoop", src: "" }]
+      }
+    ]),
+    /requiere "src"/
+  );
+});
+
+test("worker: /api/upload enforces POST and authentication", async () => {
+  const mockAssets = {
+    async fetch() {
+      return new Response("OK", { status: 200 });
+    }
+  };
+  const getRes = await worker.fetch(new Request("https://example.com/api/upload", { method: "GET" }), { ASSETS: mockAssets });
+  assert.equal(getRes.status, 405);
+
+  const unauthRes = await worker.fetch(
+    new Request("https://example.com/api/upload?name=test.mp4", {
+      method: "POST",
+      headers: { "Content-Type": "video/mp4" },
+      body: new Uint8Array([0, 0, 0, 0])
+    }),
+    { ASSETS: mockAssets, ADMIN_PASSWORD: "pw", SESSION_SECRET: "sec" }
+  );
+  assert.equal(unauthRes.status, 401);
 });
 
 test("worker: routes /api/* and delegates static requests to ASSETS", async () => {

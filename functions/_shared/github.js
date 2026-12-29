@@ -77,36 +77,52 @@ export async function readContentState(env, branch = "develop") {
   };
 }
 
-export async function commitFilesToBranch(env, { branch = "develop", message, textFiles = [], binaryFiles = [] }) {
+export async function createGitBlob(env, base64Content) {
+  const blob = await ghFetch(env, "/git/blobs", {
+    method: "POST",
+    body: JSON.stringify({
+      content: base64Content,
+      encoding: "base64"
+    })
+  });
+  return blob.sha;
+}
+
+export async function commitFilesToBranch(
+  env,
+  { branch = "develop", message, textFiles = [], binaryFiles = [], preUploadedBlobs = [] }
+) {
   const ref = await ghFetch(env, `/git/ref/heads/${encodeURIComponent(branch)}`);
   const parentSha = ref.object.sha;
   const parentCommit = await ghFetch(env, `/git/commits/${parentSha}`);
   const baseTreeSha = parentCommit.tree.sha;
 
+  const validatedPreUploaded = [];
+  for (const b of preUploadedBlobs || []) {
+    const filePath = String(b?.path || "").trim();
+    const sha = String(b?.sha || "").trim();
+    if (
+      !/^[a-f0-9]{40}$/i.test(sha) ||
+      (!filePath.startsWith("assets/video/") && !filePath.startsWith("assets/img/")) ||
+      filePath.includes("..")
+    ) {
+      throw new Error(`Blob pre-subido inválido: "${filePath}".`);
+    }
+    validatedPreUploaded.push({ path: filePath, mode: "100644", type: "blob", sha });
+  }
+
   const blobJobs = [
     ...textFiles.map(async f => {
-      const blob = await ghFetch(env, "/git/blobs", {
-        method: "POST",
-        body: JSON.stringify({
-          content: encodeUtf8Base64(f.content),
-          encoding: "base64"
-        })
-      });
-      return { path: f.path, mode: "100644", type: "blob", sha: blob.sha };
+      const sha = await createGitBlob(env, encodeUtf8Base64(f.content));
+      return { path: f.path, mode: "100644", type: "blob", sha };
     }),
     ...binaryFiles.map(async f => {
-      const blob = await ghFetch(env, "/git/blobs", {
-        method: "POST",
-        body: JSON.stringify({
-          content: f.base64,
-          encoding: "base64"
-        })
-      });
-      return { path: f.path, mode: "100644", type: "blob", sha: blob.sha };
+      const sha = await createGitBlob(env, f.base64);
+      return { path: f.path, mode: "100644", type: "blob", sha };
     })
   ];
 
-  const treeEntries = await Promise.all(blobJobs);
+  const treeEntries = [...(await Promise.all(blobJobs)), ...validatedPreUploaded];
   const newTree = await ghFetch(env, "/git/trees", {
     method: "POST",
     body: JSON.stringify({

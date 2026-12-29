@@ -26,9 +26,10 @@ OPERACIONES PERMITIDAS:
     "layout": "video" | "grid" | "sections" | "placeholder",
     // Si layout === "video":
     "video": { "src": "https://vimeo.com/...", "title": "Artista — Título (role)" },
-    // Si layout === "grid" (cuando adjunta varias fotos y opcionalmente 1 video):
+    // Si layout === "grid" (cuando adjunta varias fotos, loops .mp4 y/o 1 video):
     "items": [
       { "type": "image", "src": "assets/img/archivo1.jpg", "alt": "Descripción breve en inglés o español" },
+      { "type": "videoLoop", "src": "assets/video/loop.mp4", "poster": "assets/img/posters/loop.jpg", "ariaLabel": "Descripción breve del loop" },
       { "type": "embed", "src": "https://vimeo.com/...", "title": "Artista — Título", "ar": "ar-16-9" }
     ],
     // Si layout === "sections" (múltiples secciones #01, #02 dentro de la misma página):
@@ -106,8 +107,8 @@ Nota portada: la grilla asimétrica y proporciones (16:9 / 4:5) se recalculan au
   { "op": "delete_subproject", "slug": "slug-del-subproyecto" }
 
 REGLAS IMPORTANTES:
-- Para galerías de secciones y subproyectos usá imágenes adjuntas y embeds de Vimeo/YouTube; nunca inventes rutas .mp4 ni archivos que no existan.
-- Cuando Rocío adjunta imágenes en el mensaje, los nombres exactos disponibles vienen en "Imágenes adjuntas". Referencialas SIEMPRE como "assets/img/<filename>". Nunca inventes rutas de archivos que no existan ni en el catálogo ni en las imágenes adjuntas.
+- Para galerías de proyectos "grid", secciones "grid" y subproyectos podés combinar imágenes ("type": "image"), loops .mp4 silenciosos adjuntos ("type": "videoLoop" usando exactamente "path" y "posterPath" informados abajo) y embeds de Vimeo/YouTube ("type": "embed"). Nunca inventes rutas .mp4 ni archivos que no hayan sido adjuntados ni estén en el catálogo.
+- Cuando Rocío adjunta imágenes en el mensaje, referencialas SIEMPRE como "assets/img/<filename>". Cuando adjunta videos loop .mp4, usá "type": "videoLoop" con "src": "<path>", "poster": "<posterPath>" (si existe) y "ariaLabel" descriptivo.
 - Si Rocío pide agregar un proyecto nuevo y falta un dato esencial (por ejemplo, el link de Vimeo y no adjuntó fotos, o falta el año), respondé con "mode": "question" pidiendo ese dato puntual de forma amable.
 - Si menciona un título, artista, link de Vimeo (o fotos) y el puesto/año, usá "mode": "proposal". Si no aclaró si va primero o al final y el pedido es claro, podés ponerlo al principio o al final y aclararlo en "reply" para que confirme.
 - Para links de Vimeo o YouTube, pasá la URL tal como la dio Rocío (ej. https://vimeo.com/123456789 o https://vimeo.com/123456789/hash); el sistema la normaliza automáticamente.
@@ -172,13 +173,19 @@ export async function askGemini(env, { prompt, history = [], stateSummary, uploa
     });
   }
 
+  const attachedImages = uploadedFiles.filter(f => f.kind !== "video");
+  const attachedVideos = uploadedFiles.filter(f => f.kind === "video");
+
   const contextBlock = [
     "ESTADO ACTUAL DEL SITIO (rama develop):",
     JSON.stringify(stateSummary),
     "",
-    uploadedFiles.length
-      ? `IMÁGENES ADJUNTAS EN ESTE MENSAJE (usar como assets/img/<name>): ${JSON.stringify(uploadedFiles)}`
+    attachedImages.length
+      ? `IMÁGENES ADJUNTAS EN ESTE MENSAJE (usar como assets/img/<name>): ${JSON.stringify(attachedImages)}`
       : "IMÁGENES ADJUNTAS EN ESTE MENSAJE: ninguna",
+    attachedVideos.length
+      ? `VIDEOS LOOP .MP4 ADJUNTOS EN ESTE MENSAJE (usar type "videoLoop" con src=path y poster=posterPath): ${JSON.stringify(attachedVideos)}`
+      : "VIDEOS LOOP .MP4 ADJUNTOS EN ESTE MENSAJE: ninguno",
     "",
     `PEDIDO DE ROCÍO: ${prompt}`
   ].join("\n");

@@ -78,7 +78,22 @@ export async function onRequestPost({ request, env }) {
     const state = await readContentState(env, "develop");
     const stateSummary = buildStateSummary(state);
     const uploadedFiles = Array.isArray(body.uploadedFiles)
-      ? body.uploadedFiles.map(f => ({ name: String(f.name || ""), width: f.width || null, height: f.height || null }))
+      ? body.uploadedFiles.map(f => {
+          const isVideo = f.kind === "video";
+          const name = String(f.name || "");
+          return {
+            kind: isVideo ? "video" : "image",
+            name,
+            width: f.width || null,
+            height: f.height || null,
+            ...(isVideo
+              ? {
+                  path: String(f.path || `assets/video/${name}`),
+                  posterPath: f.posterPath ? String(f.posterPath) : null
+                }
+              : {})
+          };
+        })
       : [];
 
     const ai = await askGemini(env, {

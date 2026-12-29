@@ -66,6 +66,20 @@ function clampPosition(position, lengthForInsert) {
   return Math.min(pos - 1, lengthForInsert);
 }
 
+function validateItems(items, contextLabel) {
+  if (!Array.isArray(items) || items.length === 0) {
+    throw new Error(`${contextLabel} requiere items no vacíos.`);
+  }
+  items.forEach((it, idx) => {
+    if (!it || typeof it !== "object") {
+      throw new Error(`Item #0${idx + 1} inválido en ${contextLabel}.`);
+    }
+    if (it.type === "videoLoop" && (!it.src || !String(it.src).trim())) {
+      throw new Error(`El item videoLoop #0${idx + 1} en ${contextLabel} requiere "src".`);
+    }
+  });
+}
+
 function validateProjectShape(proj) {
   if (!proj || typeof proj !== "object") throw new Error("Proyecto inválido.");
   if (!proj.slug || !/^[a-z0-9-]+$/.test(proj.slug)) {
@@ -86,8 +100,8 @@ function validateProjectShape(proj) {
   if (proj.layout === "video" && (!proj.video || !proj.video.src)) {
     throw new Error(`El proyecto "${proj.slug}" con layout "video" requiere "video.src".`);
   }
-  if (proj.layout === "grid" && (!Array.isArray(proj.items) || proj.items.length === 0)) {
-    throw new Error(`El proyecto "${proj.slug}" con layout "grid" requiere items no vacíos.`);
+  if (proj.layout === "grid") {
+    validateItems(proj.items, `El proyecto "${proj.slug}" con layout "grid"`);
   }
   if (proj.layout === "sections") {
     if (!Array.isArray(proj.sections) || proj.sections.length === 0) {
@@ -103,8 +117,8 @@ function validateProjectShape(proj) {
       if (sec.type === "video" && (!sec.video || !sec.video.src)) {
         throw new Error(`La sección #0${idx + 1} de "${proj.slug}" requiere "video.src".`);
       }
-      if (sec.type === "grid" && (!Array.isArray(sec.items) || sec.items.length === 0)) {
-        throw new Error(`La sección #0${idx + 1} de "${proj.slug}" requiere items no vacíos.`);
+      if (sec.type === "grid") {
+        validateItems(sec.items, `La sección #0${idx + 1} de "${proj.slug}"`);
       }
     });
   }
@@ -184,9 +198,7 @@ function normalizeSections(sections, fallbackRole, fallbackYear) {
         title: String(sec.video.title || title).trim()
       };
     } else {
-      if (!Array.isArray(sec.items) || sec.items.length === 0) {
-        throw new Error(`La sección "${title}" con type "grid" requiere items no vacíos.`);
-      }
+      validateItems(sec.items, `La sección "${title}" con type "grid"`);
       out.gridClass = sec.gridClass || "g editorial-grid";
       out.items = sec.items;
     }
@@ -712,9 +724,7 @@ export function applyOperations(state, operations) {
         if (!slug || existingSlugs.has(slug)) {
           throw new Error(`El slug de subproyecto "${slug}" ya está en uso o es inválido.`);
         }
-        if (!Array.isArray(rawSub.items) || rawSub.items.length === 0) {
-          throw new Error(`El subproyecto "${slug}" requiere items no vacíos.`);
-        }
+        validateItems(rawSub.items, `El subproyecto "${slug}"`);
 
         const subObj = {
           slug,
@@ -763,9 +773,7 @@ export function applyOperations(state, operations) {
         if (Array.isArray(op.appendItems) && op.appendItems.length > 0) {
           updated.items = [...(updated.items || []), ...structuredClone(op.appendItems)];
         }
-        if (!Array.isArray(updated.items) || updated.items.length === 0) {
-          throw new Error(`El subproyecto "${subSlug}" requiere items no vacíos.`);
-        }
+        validateItems(updated.items, `El subproyecto "${subSlug}"`);
         nextSubprojects[idx] = updated;
         summary.push(`Actualizar subproyecto "${updated.title}" (${updated.slug}.html)`);
         break;

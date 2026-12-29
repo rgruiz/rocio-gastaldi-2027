@@ -23,6 +23,104 @@ function sanitizeFilename(name) {
   return { base, ext: validExt, name: `${base}.${validExt}` };
 }
 
+const MAX_VIDEO_BYTES = 15 * 1024 * 1024;
+
+function sanitizeVideoFilename(name) {
+  const raw = String(name || "video.mp4").trim().toLowerCase();
+  const dot = raw.lastIndexOf(".");
+  const base = (dot > 0 ? raw.slice(0, dot) : raw)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9-]+/g, "-")
+    .replace(/^-+|-+$/g, "") || "video";
+  return { base, name: `${base}.mp4`, posterName: `${base}.jpg` };
+}
+
+async function processVideoFile(file) {
+  if (file.size === 0) {
+    throw new Error("El archivo de video está vacío.");
+  }
+  if (file.size > MAX_VIDEO_BYTES) {
+    const mb = (file.size / (1024 * 1024)).toFixed(1);
+    throw new Error(`Pesa ${mb} MB y el máximo permitido para loops .mp4 es 15 MB.`);
+  }
+  const clean = sanitizeVideoFilename(file.name);
+  const sizeMB = (file.size / (1024 * 1024)).toFixed(1);
+  const objectUrl = URL.createObjectURL(file);
+
+  let width = null;
+  let height = null;
+  let posterBase64 = null;
+  let dataUrl = null;
+
+  try {
+    const video = document.createElement("video");
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = "auto";
+    video.src = objectUrl;
+
+    await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error("timeout")), 8000);
+      video.onloadedmetadata = () => {
+        width = video.videoWidth || null;
+        height = video.videoHeight || null;
+        const targetTime = video.duration && video.duration > 0.2 ? 0.1 : 0;
+        try {
+          video.currentTime = targetTime;
+        } catch {
+          clearTimeout(timer);
+          resolve();
+        }
+      };
+      video.onseeked = () => {
+        clearTimeout(timer);
+        resolve();
+      };
+      video.onerror = () => {
+        clearTimeout(timer);
+        reject(new Error("video error"));
+      };
+    });
+
+    if (width && height) {
+      const maxDim = 1200;
+      let targetW = width;
+      let targetH = height;
+      if (targetW >= targetH && targetW > maxDim) {
+        targetH = Math.round((targetH * maxDim) / targetW);
+        targetW = maxDim;
+      } else if (targetH > targetW && targetH > maxDim) {
+        targetW = Math.round((targetW * maxDim) / targetH);
+        targetH = maxDim;
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(video, 0, 0, targetW, targetH);
+      dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+      posterBase64 = dataUrl.split(",")[1];
+    }
+  } catch {
+    // Browser could not decode first frame; GitHub Actions ffmpeg will generate poster fallback
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+
+  return {
+    kind: "video",
+    name: clean.name,
+    file,
+    sizeMB,
+    width,
+    height,
+    posterName: clean.posterName,
+    posterBase64,
+    dataUrl
+  };
+}
+
 async function resizeImageFile(file) {
   const dataUrl = await new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -46,7 +144,7 @@ async function resizeImageFile(file) {
   const needsResize = targetW > maxDim || targetH > maxDim || file.size > 1_500_000;
   if (!needsResize) {
     const base64 = String(dataUrl).split(",")[1];
-    return { name: clean.name, base64, dataUrl, width: targetW, height: targetH };
+    return { kind: "image", name: clean.name, base64, dataUrl, width: targetW, height: targetH };
   }
 
   if (targetW >= targetH && targetW > maxDim) {
@@ -66,6 +164,7 @@ async function resizeImageFile(file) {
   const outDataUrl = canvas.toDataURL("image/jpeg", 0.88);
   const base64 = outDataUrl.split(",")[1];
   return {
+    kind: "image",
     name: `${clean.base}.jpg`,
     base64,
     dataUrl: outDataUrl,
@@ -121,11 +220,21 @@ function renderAttachments() {
   state.attachments.forEach((att, idx) => {
     const item = document.createElement("div");
     item.className = "att-item";
-    const img = document.createElement("img");
-    img.src = att.dataUrl;
-    img.alt = att.name;
+    if (att.dataUrl) {
+      const img = document.createElement("img");
+      img.src = att.dataUrl;
+      img.alt = att.name;
+      item.appendChild(img);
+    } else {
+      const badge = document.createElement("span");
+      badge.className = "att-badge";
+      badge.textContent = "MP4";
+      item.appendChild(badge);
+    }
     const span = document.createElement("span");
-    span.textContent = `${att.name} (${att.width}×${att.height})`;
+    span.textContent = att.kind === "video"
+      ? `${att.name} (${att.sizeMB} MB · MP4)`
+      : `${att.name} (${att.width}×${att.height})`;
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "att-remove";
@@ -135,16 +244,21 @@ function renderAttachments() {
       state.attachments.splice(idx, 1);
       renderAttachments();
     });
-    item.append(img, span, btn);
+    item.append(span, btn);
     list.appendChild(item);
   });
 }
 
 async function handleFiles(fileList) {
   for (const file of Array.from(fileList || [])) {
-    if (!file.type.startsWith("image/")) continue;
+    const isImage = file.type.startsWith("image/");
+    const isMp4 = file.type === "video/mp4" || /\.mp4$/i.test(file.name);
+    if (!isImage && !isMp4) {
+      addMessage("error", `Formato no compatible (${file.name}). Subí imágenes JPG/PNG/WebP o loops .mp4.`);
+      continue;
+    }
     try {
-      const processed = await resizeImageFile(file);
+      const processed = isMp4 ? await processVideoFile(file) : await resizeImageFile(file);
       // Avoid duplicate filenames in the same batch
       if (!state.attachments.some(a => a.name === processed.name)) {
         state.attachments.push(processed);
@@ -455,7 +569,23 @@ el("chat-form").addEventListener("submit", async (e) => {
       body: JSON.stringify({
         message: prompt,
         history: state.history,
-        uploadedFiles: state.attachments.map(a => ({ name: a.name, width: a.width, height: a.height }))
+        uploadedFiles: state.attachments.map(a => (
+          a.kind === "video"
+            ? {
+                kind: "video",
+                name: a.name,
+                width: a.width,
+                height: a.height,
+                path: `assets/video/${a.name}`,
+                posterPath: a.posterBase64 ? `assets/img/posters/${a.posterName}` : null
+              }
+            : {
+                kind: "image",
+                name: a.name,
+                width: a.width,
+                height: a.height
+              }
+        ))
       })
     });
     if (res.status === 401) {
@@ -489,13 +619,45 @@ el("apply-btn").addEventListener("click", async () => {
   applyBtn.textContent = "Guardando…";
 
   try {
+    const videoAttachments = state.attachments.filter(a => a.kind === "video");
+    const preUploadedBlobs = [];
+    for (let i = 0; i < videoAttachments.length; i++) {
+      const att = videoAttachments[i];
+      applyBtn.textContent = `Subiendo video ${i + 1}/${videoAttachments.length}…`;
+      const upRes = await fetch(`/api/upload?name=${encodeURIComponent(att.name)}`, {
+        method: "POST",
+        headers: { "Content-Type": "video/mp4" },
+        body: att.file
+      });
+      if (upRes.status === 401) {
+        showLogin();
+        return;
+      }
+      const upData = await upRes.json();
+      if (!upRes.ok) throw new Error(upData.error || `Error al subir ${att.name}.`);
+      preUploadedBlobs.push({ path: upData.path, sha: upData.sha });
+    }
+
+    applyBtn.textContent = "Guardando…";
+    const images = [];
+    for (const a of state.attachments) {
+      if (a.kind === "video") {
+        if (a.posterBase64) {
+          images.push({ name: a.posterName, base64: a.posterBase64, dir: "posters" });
+        }
+      } else if (a.base64) {
+        images.push({ name: a.name, base64: a.base64 });
+      }
+    }
+
     const res = await fetch("/api/apply", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         commitMessage: state.pendingProposal.commitMessage,
         operations: state.pendingProposal.operations,
-        images: state.attachments.map(a => ({ name: a.name, base64: a.base64 }))
+        images,
+        preUploadedBlobs
       })
     });
     if (res.status === 401) {

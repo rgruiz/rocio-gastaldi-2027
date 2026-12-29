@@ -137,3 +137,38 @@ export function getWebpInfo(srcPath, rootDir, opts = {}) {
     height
   };
 }
+
+/**
+ * Ensures a video poster image in assets/img/posters/ is converted to optimized WebP.
+ * Existing .webp posters are returned untouched.
+ */
+export function ensurePosterWebp(posterPath, rootDir, { checkOnly = false } = {}) {
+  const rel = String(posterPath || "").replace(/^\/+/, "");
+  if (!rel) return "";
+  const ext = path.extname(rel).toLowerCase();
+  if (ext === ".webp") return rel;
+  if (!rel.startsWith("assets/img/posters/") || ![".jpg", ".jpeg", ".png"].includes(ext)) {
+    return rel;
+  }
+
+  const stem = path.basename(rel, ext);
+  const fullRel = `assets/img/posters/${stem}.webp`;
+  const fullAbs = path.join(rootDir, fullRel);
+  if (fs.existsSync(fullAbs) || checkOnly) return fullRel;
+
+  const rawAbs = path.join(rootDir, rel);
+  if (!fs.existsSync(rawAbs)) return rel;
+  if (!checkCwebp()) {
+    console.warn(`Warning: cwebp not found, cannot optimize poster ${rel}`);
+    return rel;
+  }
+
+  execFileSync("cwebp", ["-quiet", "-q", "82", rawAbs, "-o", fullAbs]);
+  const { width } = getWebpDimensions(fullAbs);
+  if (width > 1200) {
+    execFileSync("cwebp", ["-quiet", "-q", "82", "-resize", "1200", "0", rawAbs, "-o", fullAbs]);
+    dimCache.delete(fullAbs);
+  }
+  console.log(`Optimized poster ${rel} -> ${fullRel}`);
+  return fullRel;
+}

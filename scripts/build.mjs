@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { getWebpInfo } from "./optimize-images.mjs";
+import { ensurePosterWebp, getWebpDimensions, getWebpInfo } from "./optimize-images.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const CHECK_MODE = process.argv.includes("--check");
@@ -215,8 +215,18 @@ function renderGridItem(rawItem, index) {
   }
 
   if (rawItem.type === "videoLoop") {
-    const ar = rawItem.ar || "ar-3-5";
-    return `<div class="${wrapClasses}"><video class="${ar}" muted="" loop="" playsinline="" poster="${esc(rawItem.poster)}" preload="none" data-src="${esc(rawItem.src)}" aria-label="${esc(rawItem.ariaLabel || "Motion loop")}"></video></div>`;
+    const posterSrc = rawItem.poster ? ensurePosterWebp(rawItem.poster, ROOT, { checkOnly: CHECK_MODE }) : "";
+    let ar = rawItem.ar;
+    if (!ar && posterSrc && posterSrc.endsWith(".webp")) {
+      const absPoster = path.join(ROOT, posterSrc);
+      if (fs.existsSync(absPoster)) {
+        const dims = getWebpDimensions(absPoster);
+        ar = closestAspectClass(dims.width, dims.height);
+      }
+    }
+    ar = ar || "ar-3-5";
+    const posterAttr = posterSrc ? ` poster="${esc(posterSrc)}"` : "";
+    return `<div class="${wrapClasses}"><video class="${ar}" muted="" loop="" playsinline=""${posterAttr} preload="none" data-src="${esc(rawItem.src)}" aria-label="${esc(rawItem.ariaLabel || "Motion loop")}"></video></div>`;
   }
 
   // Default: image

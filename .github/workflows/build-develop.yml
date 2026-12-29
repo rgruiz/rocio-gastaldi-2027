@@ -6,6 +6,7 @@ on:
     paths:
       - "content/**"
       - "assets/img/**"
+      - "assets/video/**"
 
 permissions:
   contents: write
@@ -25,8 +26,31 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Install WebP tools
-        run: sudo apt-get update && sudo apt-get install -y webp
+      - name: Install WebP and FFmpeg tools
+        run: sudo apt-get update && sudo apt-get install -y webp ffmpeg
+
+      - name: Optimize newly uploaded MP4 loops (mute + faststart)
+        run: |
+          mkdir -p assets/img/posters
+          if git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
+            mapfile -t NEW_VIDEOS < <(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'assets/video/*.mp4')
+          else
+            NEW_VIDEOS=()
+          fi
+          for f in "${NEW_VIDEOS[@]}"; do
+            [ -f "$f" ] || continue
+            codec=$(ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of default=nw=1:nk=1 "$f" || echo "")
+            if [ "$codec" = "h264" ]; then
+              ffmpeg -nostdin -y -i "$f" -an -c:v copy -movflags +faststart "${f}.tmp.mp4"
+            else
+              ffmpeg -nostdin -y -i "$f" -an -c:v libx264 -pix_fmt yuv420p -crf 24 -preset medium -movflags +faststart "${f}.tmp.mp4"
+            fi
+            mv "${f}.tmp.mp4" "$f"
+            stem=$(basename "$f" .mp4)
+            if [ ! -f "assets/img/posters/${stem}.webp" ] && [ ! -f "assets/img/posters/${stem}.jpg" ]; then
+              ffmpeg -nostdin -y -i "$f" -frames:v 1 -q:v 2 "assets/img/posters/${stem}.jpg" || true
+            fi
+          done
 
       - name: Build static site and optimize images
         run: npm run build

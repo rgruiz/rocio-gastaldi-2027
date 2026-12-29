@@ -47,6 +47,8 @@ export function requireSameOrigin(request) {
   return null;
 }
 
+export const MAX_VIDEO_BYTES = 15 * 1024 * 1024;
+
 export function sanitizeImageName(name) {
   const raw = String(name || "").trim().toLowerCase();
   const lastDot = raw.lastIndexOf(".");
@@ -59,6 +61,28 @@ export function sanitizeImageName(name) {
     .replace(/^-+|-+$/g, "") || "imagen";
   const allowedExt = ["jpg", "jpeg", "png", "webp"].includes(ext) ? ext : "jpg";
   return `${cleanBase}.${allowedExt}`;
+}
+
+export function sanitizeVideoName(name) {
+  const raw = String(name || "").trim().toLowerCase();
+  const lastDot = raw.lastIndexOf(".");
+  const base = lastDot > 0 ? raw.slice(0, lastDot) : raw;
+  const cleanBase = base
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9-]+/g, "-")
+    .replace(/^-+|-+$/g, "") || "video";
+  return `${cleanBase}.mp4`;
+}
+
+export function bytesToBase64(bytes) {
+  const view = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  const chunkSize = 0x8000;
+  let bin = "";
+  for (let i = 0; i < view.length; i += chunkSize) {
+    bin += String.fromCharCode(...view.subarray(i, i + chunkSize));
+  }
+  return btoa(bin);
 }
 
 export function resolvePreviewUrl(env, request) {
