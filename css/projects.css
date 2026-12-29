@@ -117,6 +117,11 @@
   margin: 0 0 48px;
 }
 
+.subproject-back a:hover .subproject-back-label,
+.subproject-back a:focus-visible .subproject-back-label {
+  text-decoration: underline;
+}
+
 .subproject-head .mono:not(.subproject-back) {
   margin: 0 0 10px;
 }

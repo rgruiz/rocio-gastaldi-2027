@@ -787,7 +787,7 @@ function buildSubprojectHtml(site, sub, projects, allSubprojects = []) {
 <div class="page">
 ${renderSiteHeader()}
 <main id="main-content">
-<div class="${headCls}"><p class="mono subproject-back"><a href="${esc(parentProj.slug)}.html" class="u">← ${esc(parentName)}<sup class="sn">${parentNum}</sup></a></p><p class="mono">${esc(sub.role)} — ${esc(sub.year)}</p><h1 class="subproject-h1">${esc(sub.title)}</h1></div>
+<div class="${headCls}"><p class="mono subproject-back"><a href="${esc(parentProj.slug)}.html">← <span class="subproject-back-label">${esc(parentName)}</span><sup class="sn">${parentNum}</sup></a></p><p class="mono">${esc(sub.role)} — ${esc(sub.year)}</p><h1 class="subproject-h1">${esc(sub.title)}</h1></div>
 <div class="${gridCls}">${sub.items.map((it, idx) => renderGridItem(it, idx)).join("")}</div>
 </main>
 ${pager}
