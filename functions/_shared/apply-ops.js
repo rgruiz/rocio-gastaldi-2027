@@ -255,6 +255,19 @@ function collectExistingSlugs(projects, subprojects) {
   return slugs;
 }
 
+function normalizePreviewImage(val) {
+  if (val === null || val === undefined || val === "") return null;
+  if (typeof val === "string") {
+    const src = val.trim();
+    return src ? { src } : null;
+  }
+  if (typeof val === "object") {
+    const src = String(val.src || "").trim();
+    return src ? { ...val, src } : null;
+  }
+  return null;
+}
+
 /**
  * Pure deterministic applier for typed operations on site.json, projects.json, and subprojects.json.
  */
@@ -280,6 +293,8 @@ export function applyOperations(state, operations) {
         const slug = normalizeSlug(rawProj.slug || rawProj.name);
         rawProj.slug = slug;
         if (rawProj.year !== undefined) rawProj.year = String(rawProj.year);
+        rawProj.hoverImage = normalizePreviewImage(rawProj.hoverImage);
+        rawProj.workPreview = normalizePreviewImage(rawProj.workPreview);
 
         const existingSlugs = collectExistingSlugs(nextProjects, nextSubprojects);
         if (existingSlugs.has(slug)) {
@@ -314,6 +329,8 @@ export function applyOperations(state, operations) {
           patch.slug = newSlug;
         }
         if (patch.year !== undefined) patch.year = String(patch.year);
+        if ("hoverImage" in patch) patch.hoverImage = normalizePreviewImage(patch.hoverImage);
+        if ("workPreview" in patch) patch.workPreview = normalizePreviewImage(patch.workPreview);
 
         const updated = { ...current, ...patch };
         if (Array.isArray(op.appendItems) && op.appendItems.length > 0) {

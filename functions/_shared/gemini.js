@@ -21,8 +21,8 @@ OPERACIONES PERMITIDAS:
     "title": "Título del proyecto",
     "role": "music video" | "creative direction" | "live show" | "live performance" | "direction",
     "year": "2026",
-    "hoverImage": { "src": "assets/img/archivo.jpg" }, // opcional: usar una de las imágenes adjuntas si hay
-    "workPreview": { "src": "assets/img/archivo.jpg" }, // opcional: usar una de las imágenes adjuntas si hay
+    "hoverImage": { "src": "assets/img/archivo.jpg" } | null, // opcional: null (u omitir) si no adjuntó imagen; nunca inventar placeholder
+    "workPreview": { "src": "assets/img/archivo.jpg" } | null, // opcional: null (u omitir) si no adjuntó imagen; sin imagen no se muestra nada en hover ni en /work
     "layout": "video" | "grid" | "sections" | "placeholder",
     // Si layout === "video":
     "video": { "src": "https://vimeo.com/...", "title": "Artista — Título (role)" },
@@ -47,7 +47,7 @@ OPERACIONES PERMITIDAS:
   "op": "update_project",
   "category": "music" | "advertising",
   "slug": "slug-existente",
-  "patch": { "title": "...", "role": "...", "year": "2026", "hoverImage": { "src": "assets/img/..." }, "workPreview": { "src": "assets/img/..." }, "video": { "src": "...", "title": "..." } },
+  "patch": { "title": "...", "role": "...", "year": "2026", "hoverImage": { "src": "assets/img/..." } | null, "workPreview": { "src": "assets/img/..." } | null, "video": { "src": "...", "title": "..." } }, // para quitar la imagen de hover/preview pasar null (si no diferencia, poner ambas en null)
   "appendItems": [ { "type": "image", "src": "assets/img/...", "alt": "..." } ] // opcional: agrega fotos/embeds al proyecto (si era placeholder, lo convierte automáticamente en grid)
 }
 

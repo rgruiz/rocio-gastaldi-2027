@@ -13,6 +13,8 @@ function buildStateSummary(state) {
     role: p.role,
     year: p.year,
     layout: p.layout,
+    hasHoverImage: Boolean(p.hoverImage?.src),
+    hasWorkPreview: Boolean(p.workPreview?.src),
     ...(p.layout === "sections" && Array.isArray(p.sections)
       ? {
           sections: p.sections.map((s, idx) => ({

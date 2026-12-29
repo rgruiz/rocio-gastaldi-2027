@@ -267,15 +267,13 @@ function buildIndexHtml(site, projects) {
   const artistLinks = projects.music
     .map((p, i) => {
       const idx = pad2(i + 1);
-      let pvContent;
       if (p.hoverImage && p.hoverImage.src) {
         const info = getWebpInfo(p.hoverImage.src, ROOT, { checkOnly: CHECK_MODE });
         const clsAttr = p.hoverImage.pos ? `class="${esc(p.hoverImage.pos)}" ` : "";
-        pvContent = `<img ${clsAttr}src="${esc(info.src)}" loading="lazy" decoding="async" alt="">`;
-      } else {
-        pvContent = `[${esc(p.name)}]`;
+        const pvContent = `<img ${clsAttr}src="${esc(info.src)}" loading="lazy" decoding="async" alt="">`;
+        return `<a href="${esc(p.slug)}.html">${esc(p.name)}<sup>${idx}</sup><span class="pv" aria-hidden="true">${pvContent}</span></a>`;
       }
-      return `<a href="${esc(p.slug)}.html">${esc(p.name)}<sup>${idx}</sup><span class="pv" aria-hidden="true">${pvContent}</span></a>`;
+      return `<a href="${esc(p.slug)}.html">${esc(p.name)}<sup>${idx}</sup></a>`;
     })
     .join(", ");
 
@@ -373,14 +371,17 @@ function buildWorkHtml(site, projects) {
     })
     .join("");
 
-  // Preview frames & captions
+  // Preview frames & captions (omit projects without workPreview)
   const previewEntries = [
-    ...projects.music.map((p, i) => ({ p, dataI: pad2(i + 1), isDefault: i === 0 })),
+    ...projects.music.map((p, i) => ({
+      p,
+      dataI: pad2(i + 1),
+      isDefault: i === 0 && Boolean(p.workPreview && p.workPreview.src)
+    })),
     ...projects.advertising.map((p, i) => ({ p, dataI: `a${i + 1}`, isDefault: false }))
-  ];
+  ].filter(({ p }) => p.workPreview && p.workPreview.src);
 
   const pvfImgs = previewEntries
-    .filter(({ p }) => p.workPreview && p.workPreview.src)
     .map(({ p, dataI, isDefault }) => {
       const info = getWebpInfo(p.workPreview.src, ROOT, { checkOnly: CHECK_MODE });
       const attrs = [
@@ -396,10 +397,9 @@ function buildWorkHtml(site, projects) {
     })
     .join("");
 
-  const pvcSpans = projects.music
-    .map((p, i) => {
-      const dataI = pad2(i + 1);
-      const clsAttr = i === 0 ? ' class="d0"' : "";
+  const pvcSpans = previewEntries
+    .map(({ p, dataI, isDefault }) => {
+      const clsAttr = isDefault ? ' class="d0"' : "";
       return `<span data-i="${dataI}"${clsAttr}><b>${esc(p.name)}</b><i>${esc(p.role)}</i></span>`;
     })
     .join("");
@@ -834,9 +834,9 @@ function buildWorkCss(projects) {
     if (p.workPreview && p.workPreview.src) {
       lines.push(`.wk:has(.wr[data-i="${id}"]:hover) .pvf img[data-i="${id}"],`);
       lines.push(`.wk:has(.wr[data-i="${id}"]:focus-visible) .pvf img[data-i="${id}"] { opacity: 1; }`);
+      lines.push(`.wk:has(.wr[data-i="${id}"]:hover) .pvc span[data-i="${id}"],`);
+      lines.push(`.wk:has(.wr[data-i="${id}"]:focus-visible) .pvc span[data-i="${id}"] { display: contents; }`);
     }
-    lines.push(`.wk:has(.wr[data-i="${id}"]:hover) .pvc span[data-i="${id}"],`);
-    lines.push(`.wk:has(.wr[data-i="${id}"]:focus-visible) .pvc span[data-i="${id}"] { display: contents; }`);
   });
 
   projects.advertising.forEach((p, i) => {
@@ -844,6 +844,8 @@ function buildWorkCss(projects) {
     if (p.workPreview && p.workPreview.src) {
       lines.push(`.wk:has(.wr[data-i="${id}"]:hover) .pvf img[data-i="${id}"],`);
       lines.push(`.wk:has(.wr[data-i="${id}"]:focus-visible) .pvf img[data-i="${id}"] { opacity: 1; }`);
+      lines.push(`.wk:has(.wr[data-i="${id}"]:hover) .pvc span[data-i="${id}"],`);
+      lines.push(`.wk:has(.wr[data-i="${id}"]:focus-visible) .pvc span[data-i="${id}"] { display: contents; }`);
     }
   });
 

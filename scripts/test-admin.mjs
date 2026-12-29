@@ -461,6 +461,38 @@ test("applyOperations: add_subproject, update_subproject, delete_subproject", ()
   assert.equal(res2.projects.music.find((p) => p.slug === "emilia").sections[1].moreLink, undefined);
 });
 
+test("applyOperations: hoverImage and workPreview default to null and can be cleared", () => {
+  const state = loadCurrentState();
+  const res = applyOperations(state, [
+    {
+      op: "add_project",
+      category: "music",
+      project: {
+        slug: "nuevo-sin-preview",
+        name: "Nuevo Sin Preview",
+        role: "music video",
+        year: "2026",
+        layout: "video",
+        video: { src: "https://vimeo.com/123456" }
+      }
+    },
+    {
+      op: "update_project",
+      category: "music",
+      slug: "lali",
+      patch: { hoverImage: null, workPreview: { src: "" } }
+    }
+  ]);
+
+  const created = res.projects.music.find((p) => p.slug === "nuevo-sin-preview");
+  assert.equal(created.hoverImage, null);
+  assert.equal(created.workPreview, null);
+
+  const lali = res.projects.music.find((p) => p.slug === "lali");
+  assert.equal(lali.hoverImage, null);
+  assert.equal(lali.workPreview, null);
+});
+
 test("worker: routes /api/* and delegates static requests to ASSETS", async () => {
   const mockAssets = {
     async fetch(req) {

@@ -154,7 +154,7 @@
 .pvf {
   position: relative;
   aspect-ratio: 4 / 5;
-  background: #f2f2f2;
+  background: transparent;
   overflow: hidden;
 }
 
@@ -204,12 +204,12 @@
   opacity: 0;
 }
 
-#t-a:checked ~ .wk .pvf img {
-  opacity: 0 !important;
+#t-a:checked ~ .wk .pvf img.d0 {
+  opacity: 0;
 }
 
-#t-a:checked ~ .wk .pvc {
-  visibility: hidden;
+#t-a:checked ~ .wk .pvc span.d0 {
+  display: none;
 }
 
 .wk:has(.wr:hover) .pvc span.d0,
@@ -274,10 +274,6 @@
 .wk:has(.wr[data-i="14"]:focus-visible) .pvf img[data-i="14"] { opacity: 1; }
 .wk:has(.wr[data-i="14"]:hover) .pvc span[data-i="14"],
 .wk:has(.wr[data-i="14"]:focus-visible) .pvc span[data-i="14"] { display: contents; }
-.wk:has(.wr[data-i="15"]:hover) .pvc span[data-i="15"],
-.wk:has(.wr[data-i="15"]:focus-visible) .pvc span[data-i="15"] { display: contents; }
-.wk:has(.wr[data-i="16"]:hover) .pvc span[data-i="16"],
-.wk:has(.wr[data-i="16"]:focus-visible) .pvc span[data-i="16"] { display: contents; }
 .wk:has(.wr[data-i="17"]:hover) .pvf img[data-i="17"],
 .wk:has(.wr[data-i="17"]:focus-visible) .pvf img[data-i="17"] { opacity: 1; }
 .wk:has(.wr[data-i="17"]:hover) .pvc span[data-i="17"],
