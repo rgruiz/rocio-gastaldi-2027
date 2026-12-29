@@ -610,10 +610,14 @@ function buildProjectHtml(site, project, index, list) {
     ]
   };
 
+  const h1Html = project.mobileName
+    ? `<h1 aria-label="${esc(project.name)}"><span class="title-desktop">${esc(project.name)}</span><span class="title-mobile">${esc(project.mobileName)}</span></h1>`
+    : `<h1>${esc(project.name)}</h1>`;
+
   let mainBody;
   if (project.layout === "sections") {
     const roleText = project.roleOnly || `${project.role} — ${project.year}`;
-    const artistHead = `<div class="${headClass}"><div class="artist-meta"><p class="artist-role-only">${esc(roleText)}</p></div><div class="artist-title-group"><div class="stretch-wrap ${tClass}"><h1>${esc(project.name)}</h1></div><span class="mono artist-idx">${num}</span></div></div>`;
+    const artistHead = `<div class="${headClass}"><div class="artist-meta"><p class="artist-role-only">${esc(roleText)}</p></div><div class="artist-title-group"><div class="stretch-wrap ${tClass}">${h1Html}</div><span class="mono artist-idx">${num}</span></div></div>`;
     const sectionsHtml = project.sections
       .map(sec => {
         const secOpen = sec.sectionClass ? `<section class="${sec.sectionClass}">` : "<section>";
@@ -634,7 +638,7 @@ function buildProjectHtml(site, project, index, list) {
       .join("\n");
     mainBody = `${artistHead}${project.sections[0]?.sectionClass && !project.slug.startsWith("1915") ? "\n" : ""}${sectionsHtml}`;
   } else {
-    const artistHead = `<div class="${headClass}">\n<div class="artist-meta"><p class="mono">${esc(project.role)} — ${esc(project.year)}</p><p class="project-title">${esc(project.title || project.name)}</p></div>\n<div class="artist-title-group"><div class="stretch-wrap ${tClass}"><h1>${esc(project.name)}</h1></div><span class="mono artist-idx">${num}</span></div>\n</div>`;
+    const artistHead = `<div class="${headClass}">\n<div class="artist-meta"><p class="mono">${esc(project.role)} — ${esc(project.year)}</p><p class="project-title">${esc(project.title || project.name)}</p></div>\n<div class="artist-title-group"><div class="stretch-wrap ${tClass}">${h1Html}</div><span class="mono artist-idx">${num}</span></div>\n</div>`;
     let content;
     if (project.layout === "placeholder") {
       content = `<div class="ph video-stage">${esc(project.placeholderText || `${project.title || project.name} — content coming soon`)}</div>`;

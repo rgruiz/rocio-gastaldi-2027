@@ -67,6 +67,10 @@
   transform-origin: 0 0;
 }
 
+.artist-head .stretch-wrap h1 .title-mobile {
+  display: none;
+}
+
 .artist-idx {
   margin: 6px 0 0 12px;
   letter-spacing: 0.02em;

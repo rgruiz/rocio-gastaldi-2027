@@ -258,12 +258,22 @@
   }
 
   .idx a {
+    position: static;
     white-space: normal;
+  }
+
+  .idx .pv {
+    display: none !important;
   }
 
   .idx sup {
     font-size: 11px !important;
+    line-height: 0 !important;
+    vertical-align: baseline !important;
+    position: relative !important;
+    top: calc(-0.72 * clamp(25px, 7.3vw, 34px) + 8px) !important;
     margin-left: 2px !important;
+    white-space: nowrap;
   }
 
   .section-label-projects {
@@ -418,6 +428,14 @@
 
   .artist-head .stretch-wrap {
     font-size: min(var(--desktop-fs, 68px), 68px, calc((100vw - 36px - 30px) / var(--title-em, 6))) !important;
+  }
+
+  .artist-head .stretch-wrap h1 .title-desktop {
+    display: none;
+  }
+
+  .artist-head .stretch-wrap h1 .title-mobile {
+    display: inline;
   }
 
   .artist-meta p.mono {
