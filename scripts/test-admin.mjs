@@ -19,12 +19,238 @@ import worker from "../worker.js";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 
+const BASE_FIXTURE_STATE = {
+  site: {
+    domain: "https://rociogastaldi.com",
+    email: "hello@rociogastaldi.com",
+    instagram: "https://www.instagram.com/rociogastaldi",
+    vimeo: "https://vimeo.com/rociogastaldi",
+    about: {
+      es: "Bio ES",
+      en: "Bio EN"
+    },
+    home: {
+      selectedProjects: [
+        {
+          href: "lali.html",
+          title: "Lali",
+          subtitle: "Music video",
+          image: "assets/img/webp/lali-thermal.webp",
+          imageClass: "ar-16-9",
+          sizes: "(max-width: 680px) 85vw, 63vw",
+          alt: "Lali — Disciplina",
+          wrapperClass: "m-left-wide gc-1-8"
+        },
+        {
+          href: "#",
+          title: "Dillom",
+          subtitle: "Creative direction",
+          image: "assets/img/webp/dillom-pink-desat.webp",
+          imageClass: "ar-4-5 pos-50-30",
+          sizes: "(max-width: 680px) 70vw, 31vw",
+          alt: "Dillom",
+          wrapperClass: "t-stagger-lg m-right gc-9-4 mt-120"
+        },
+        {
+          href: "taichu.html",
+          title: "Taichu",
+          subtitle: "Creative direction",
+          image: "assets/img/webp/taichu-whatsnext-hair.webp",
+          imageClass: "ar-4-5 pos-45-50",
+          sizes: "(max-width: 680px) 70vw, 31vw",
+          alt: "Taichu — What's Next?",
+          wrapperClass: "m-left gc-1-4"
+        },
+        {
+          href: "sebastian-yatra.html",
+          title: "Sebastian Yatra",
+          subtitle: "Creative direction",
+          image: "assets/img/webp/yatra-milagro-amen.webp",
+          imageClass: "ar-16-9 pos-50-40",
+          sizes: "(max-width: 680px) 85vw, 63vw",
+          alt: "Sebastian Yatra — Milagro",
+          wrapperClass: "t-stagger-sm m-right-wide gc-5-8 mt-72"
+        }
+      ]
+    }
+  },
+  projects: {
+    music: [
+      {
+        slug: "lali",
+        name: "Lali",
+        title: "Disciplina",
+        role: "music video",
+        year: "2022",
+        hoverImage: { src: "assets/img/webp/lali-disciplina-cover-600w.webp" },
+        workPreview: { src: "assets/img/webp/lali-disciplina-cover.webp" },
+        layout: "video",
+        video: { src: "https://player.vimeo.com/video/111111?title=0&byline=0&portrait=0&dnt=1", title: "Lali — Disciplina" }
+      },
+      {
+        slug: "maria",
+        name: "María Becerra",
+        title: "Live",
+        role: "live performance",
+        year: "2024",
+        hoverImage: { src: "assets/img/webp/maria-becerra-sg.webp" },
+        workPreview: { src: "assets/img/webp/maria-becerra-sg.webp" },
+        layout: "video",
+        video: { src: "https://player.vimeo.com/video/222222?title=0&byline=0&portrait=0&dnt=1", title: "María Becerra" }
+      },
+      {
+        slug: "dillom",
+        name: "Dillom",
+        title: "Irreversible",
+        role: "creative direction",
+        year: "2026",
+        hoverImage: { src: "assets/img/webp/dillom-600w.webp" },
+        workPreview: { src: "assets/img/webp/dillom.webp" },
+        layout: "grid",
+        items: [{ type: "image", src: "assets/img/webp/dillom.webp", alt: "Dillom" }]
+      },
+      {
+        slug: "sebastian-yatra",
+        name: "Sebastian Yatra",
+        role: "creative direction",
+        year: "2025",
+        layout: "sections",
+        roleOnly: "creative direction",
+        sections: [
+          {
+            meta: "#01 music video — 2025",
+            title: "La Pelirroja",
+            sectionClass: "project-section",
+            type: "video",
+            video: { src: "https://player.vimeo.com/video/333333?title=0&byline=0&portrait=0&dnt=1", title: "La Pelirroja" }
+          },
+          {
+            meta: "#02 live show — 2025",
+            title: "Viña del Mar",
+            moreLink: { href: "vina-del-mar.html", label: "View full project →" },
+            type: "grid",
+            gridClass: "g editorial-grid",
+            items: [{ type: "image", src: "assets/img/webp/vina-main-hq.webp", alt: "Viña del Mar" }]
+          }
+        ]
+      },
+      {
+        slug: "taichu",
+        name: "Taichu",
+        role: "creative direction",
+        year: "2026",
+        layout: "sections",
+        roleOnly: "creative direction",
+        sections: [
+          {
+            meta: "#01 creative direction — 2026",
+            title: "what's next?",
+            moreLink: { href: "whats-next.html", label: "View full project →" },
+            sectionClass: "project-section",
+            type: "grid",
+            gridClass: "g editorial-grid",
+            items: [{ type: "image", src: "assets/img/webp/wn-next-club.webp", alt: "what's next?" }]
+          },
+          {
+            meta: "#02 music video — 2023",
+            title: "Baby katana",
+            type: "video",
+            video: { src: "https://player.vimeo.com/video/444444?title=0&byline=0&portrait=0&dnt=1", title: "Baby katana" }
+          }
+        ]
+      },
+      {
+        slug: "saramalacara",
+        name: "Saramalacara",
+        title: "Estadio Obras",
+        role: "live show",
+        year: "2026",
+        hoverImage: null,
+        workPreview: null,
+        layout: "placeholder",
+        placeholderText: "Estadio Obras — content coming soon"
+      },
+      {
+        slug: "emilia",
+        name: "Emilia",
+        title: "Guerrero",
+        role: "music video",
+        year: "2023",
+        hoverImage: { src: "assets/img/webp/emilia-guerrero-600w.webp" },
+        workPreview: { src: "assets/img/webp/emilia-guerrero.webp" },
+        layout: "video",
+        video: { src: "https://player.vimeo.com/video/555555?title=0&byline=0&portrait=0&dnt=1", title: "Emilia" }
+      },
+      {
+        slug: "angela",
+        name: "Ángela Torres",
+        title: "Torpe",
+        role: "music video",
+        year: "2026",
+        hoverImage: { src: "assets/img/webp/angela-torpe-600w.webp" },
+        workPreview: { src: "assets/img/webp/angela-torpe.webp" },
+        layout: "video",
+        video: { src: "https://player.vimeo.com/video/666666?title=0&byline=0&portrait=0&dnt=1", title: "Ángela Torres" }
+      }
+    ],
+    advertising: [
+      {
+        slug: "ad-gatorade",
+        name: "Gatorade",
+        role: "direction",
+        year: "2022",
+        layout: "video",
+        video: { src: "https://player.vimeo.com/video/777777?title=0&byline=0&portrait=0&dnt=1", title: "Gatorade" }
+      },
+      {
+        slug: "ad-beldent",
+        name: "Beldent",
+        role: "direction",
+        year: "2021",
+        layout: "video",
+        video: { src: "https://player.vimeo.com/video/888888?title=0&byline=0&portrait=0&dnt=1", title: "Beldent" }
+      }
+    ]
+  },
+  subprojects: [
+    {
+      slug: "vina-del-mar",
+      parentSlug: "sebastian-yatra",
+      parentName: "Sebastian Yatra",
+      role: "live show",
+      year: "2025",
+      title: "Viña del Mar",
+      pagerSize: "lg",
+      backLabel: "Back to Sebastian Yatra",
+      nextLink: { href: "taichu.html", label: "Taichu", projectSlug: "taichu" },
+      gridClass: "g editorial-grid",
+      items: Array.from({ length: 10 }, (_, i) => ({
+        type: "image",
+        src: `assets/img/webp/vina-${i + 1}.webp`,
+        alt: `Viña ${i + 1}`
+      }))
+    },
+    {
+      slug: "whats-next",
+      parentSlug: "taichu",
+      parentName: "Taichu",
+      role: "creative direction",
+      year: "2026",
+      title: "what's next?",
+      pagerSize: "lg",
+      backLabel: "Back to Taichu",
+      nextLink: { href: "saramalacara.html", label: "Saramalacara", projectSlug: "saramalacara" },
+      gridClass: "g editorial-grid",
+      items: [
+        { type: "image", src: "assets/img/webp/wn-1.webp", alt: "What's Next 1" },
+        { type: "image", src: "assets/img/webp/wn-2.webp", alt: "What's Next 2" }
+      ]
+    }
+  ]
+};
+
 function loadCurrentState() {
-  return {
-    site: JSON.parse(fs.readFileSync(path.join(ROOT, "content/site.json"), "utf8")),
-    projects: JSON.parse(fs.readFileSync(path.join(ROOT, "content/projects.json"), "utf8")),
-    subprojects: JSON.parse(fs.readFileSync(path.join(ROOT, "content/subprojects.json"), "utf8"))
-  };
+  return structuredClone(BASE_FIXTURE_STATE);
 }
 
 test("auth: signSession and verifySession round-trip + tampering + expiry", async () => {

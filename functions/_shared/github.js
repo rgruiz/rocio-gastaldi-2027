@@ -229,13 +229,12 @@ export function findUndoTarget(compare, options = "last") {
 export async function getBranchStatus(env) {
   const [compare, runs] = await Promise.all([
     ghFetch(env, "/compare/main...develop"),
-    ghFetch(env, "/actions/runs?branch=develop&per_page=3")
+    ghFetch(env, "/actions/workflows/build-develop.yml/runs?branch=develop&per_page=1").catch(() => ({
+      workflow_runs: []
+    }))
   ]);
 
-  const latestBuild = (runs.workflow_runs || []).find(r =>
-    String(r.path || "").includes("build-develop.yml") ||
-    String(r.name || "").toLowerCase().includes("build develop")
-  ) || (runs.workflow_runs || [])[0] || null;
+  const latestBuild = (runs.workflow_runs || [])[0] || null;
 
   const allCommits = Array.isArray(compare.commits) ? compare.commits : [];
   const groups = groupPendingChanges(compare);
